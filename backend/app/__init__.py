@@ -1,0 +1,1 @@
+"""FSolution API application package."""

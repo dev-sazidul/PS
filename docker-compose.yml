@@ -1,0 +1,11 @@
+services:
+  mongodb:
+    image: mongo:7
+    container_name: fsolution-mongo
+    ports:
+      - "27017:27017"
+    volumes:
+      - fsolution_mongo:/data/db
+
+volumes:
+  fsolution_mongo:

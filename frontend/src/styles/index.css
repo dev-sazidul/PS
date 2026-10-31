@@ -1,0 +1,238 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Outfit", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Fraunces", Georgia, "Times New Roman", serif;
+  --color-ink: #12171f;
+  --color-ink-soft: #2c3444;
+  --color-cream: #fbf9f5;
+  --color-paper: #f3f0e8;
+  --color-sand: #e6dece;
+  --color-line: #ddd4c4;
+  --color-gold: #9c7a45;
+  --color-gold-2: #c6a36a;
+  --color-teal: #1b655c;
+  --color-mist: #e7f2f0;
+  --color-muted: #5c6573;
+  --color-rust: #9d4a36;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply bg-cream font-sans text-ink antialiased;
+    overflow-x: clip;
+  }
+
+  ::selection {
+    background: #1b655c;
+    color: #fbf9f5;
+  }
+
+  :focus-visible {
+    outline: 2px solid #1b655c;
+    outline-offset: 3px;
+  }
+
+  img {
+    max-width: 100%;
+  }
+}
+
+.container-page {
+  width: min(1180px, calc(100% - 2.5rem));
+  margin-inline: auto;
+}
+
+.display {
+  font-family: var(--font-display);
+  font-weight: 500;
+  letter-spacing: -0.04em;
+  line-height: 0.96;
+}
+
+.eyebrow {
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--color-gold);
+}
+
+.field {
+  width: 100%;
+  border-radius: 1rem;
+  border: 1px solid var(--color-line);
+  background: white;
+  padding: 0.8rem 0.95rem;
+  font-size: 0.95rem;
+  color: var(--color-ink);
+  outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.field:focus {
+  border-color: var(--color-teal);
+  box-shadow: 0 0 0 4px rgb(27 101 92 / 0.12);
+}
+
+.dark-band {
+  background:
+    radial-gradient(900px 420px at 8% -10%, rgb(198 163 106 / 0.18), transparent 55%),
+    radial-gradient(700px 380px at 100% 0%, rgb(27 101 92 / 0.28), transparent 50%),
+    #12171f;
+}
+
+.marquee-track {
+  display: flex;
+  width: max-content;
+  animation: marquee 42s linear infinite;
+}
+
+@keyframes marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.stage {
+  position: relative;
+  min-height: 460px;
+  perspective: 1200px;
+}
+
+.orbit-ring {
+  position: absolute;
+  border-radius: 999px;
+  border: 1px solid rgb(198 163 106 / 0.45);
+}
+
+.prose-studio h2 {
+  margin: 1.5rem 0 0.45rem;
+  font-family: var(--font-display);
+  font-size: clamp(1.7rem, 2vw, 2.2rem);
+  letter-spacing: -0.03em;
+}
+
+.prose-studio p,
+.prose-studio li {
+  color: var(--color-ink-soft);
+  line-height: 1.75;
+}
+
+.prose-studio p {
+  margin: 0.85rem 0;
+}
+
+.prose-studio ul {
+  margin: 0.8rem 0 0.8rem 1.1rem;
+  list-style: disc;
+}
+
+.prose-studio strong {
+  color: var(--color-ink);
+  font-weight: 600;
+}
+
+.skip {
+  position: absolute;
+  left: 1rem;
+  top: -4rem;
+  z-index: 80;
+  border-radius: 999px;
+  background: white;
+  padding: 0.6rem 1rem;
+}
+
+.skip:focus {
+  top: 1rem;
+}
+
+.mascot {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 60;
+  width: 52px;
+  height: 58px;
+  pointer-events: none;
+}
+
+.mascot-body {
+  transform-origin: 50% 80%;
+  animation: bob 3.4s ease-in-out infinite;
+}
+
+.mascot .eye {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: blink 5.5s infinite;
+}
+
+.mascot[data-mood="link"] .eye-l {
+  transform: translate(1.5px, -1px);
+}
+.mascot[data-mood="link"] .eye-r {
+  transform: translate(1.5px, -1px);
+}
+.mascot[data-mood="button"] .smile {
+  opacity: 1;
+}
+.mascot[data-mood="button"] .eye {
+  transform: scaleY(0.45);
+}
+.mascot[data-mood="card"] .eye {
+  transform: scale(1.18);
+}
+
+@keyframes bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
+@keyframes blink {
+  0%,
+  92%,
+  100% {
+    transform: scaleY(1);
+  }
+  96% {
+    transform: scaleY(0.1);
+  }
+}
+
+@media (max-width: 1023px), (pointer: coarse), (prefers-reduced-motion: reduce) {
+  .mascot {
+    display: none;
+  }
+  .marquee-track,
+  .mascot-body,
+  .mascot .eye {
+    animation: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
