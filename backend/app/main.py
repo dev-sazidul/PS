@@ -39,9 +39,9 @@ async def lifespan(_: FastAPI):
 def create_app() -> FastAPI:
     settings = get_settings()
     app = FastAPI(
-        title="FSolution API",
+        title="FutureSolutionAI API",
         version="1.0.0",
-        summary="Content, inquiries, and admin APIs for the FSolution website.",
+        summary="Content, inquiries, and admin APIs for the FutureSolutionAI website.",
         lifespan=lifespan,
     )
     app.add_middleware(
@@ -78,7 +78,7 @@ def create_app() -> FastAPI:
 
     @app.get("/", tags=["Meta"])
     async def root():
-        return {"name": "FSolution API", "docs": "/docs", "health": "/api/v1/health"}
+        return {"name": "FutureSolutionAI API", "docs": "/docs", "health": "/api/v1/health"}
 
     @app.get("/api/v1/health", tags=["Meta"])
     async def health():

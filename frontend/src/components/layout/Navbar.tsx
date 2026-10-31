@@ -74,7 +74,7 @@ export function Navbar({ navigation }: { navigation: Navigation }) {
     <header className={`fixed inset-x-0 top-0 z-50 transition-[background-color,color,box-shadow] duration-500 ${solid ? "bg-cream/90 text-ink shadow-[0_1px_0_rgb(13_17_23/0.06),0_14px_40px_rgb(13_17_23/0.06)] backdrop-blur-xl" : "bg-transparent text-cream"}`} onMouseLeave={() => setMenu(null)}>
       <motion.span style={{ scaleX: progress }} className="absolute inset-x-0 top-0 z-10 h-[2px] origin-left bg-gradient-to-r from-gold-2 via-teal-2 to-gold-2" aria-hidden="true" />
       <div className="container-page flex h-[var(--nav-h)] items-center justify-between gap-4">
-        <Link to="/" aria-label="FSolution home" data-cursor="link" className="relative z-10 shrink-0">
+        <Link to="/" aria-label="FutureSolutionAI home" data-cursor="link" className="relative z-10 min-w-0 shrink">
           <Logo light={!solid} />
         </Link>
 

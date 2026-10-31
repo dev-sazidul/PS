@@ -27,7 +27,7 @@ export function Hero({ settings }: { settings: Settings }) {
   return (
     <section ref={root} data-hero className="relative isolate min-h-[100svh] overflow-hidden bg-ink text-cream">
       <motion.div style={{ y: yBg }} className="absolute inset-[-14%_0]">
-        <Media src={hero.image_url} alt="FSolution studio workspace" priority sizes="100vw" className="h-full w-full object-cover" />
+        <Media src={hero.image_url} alt="FutureSolutionAI studio workspace" priority sizes="100vw" className="h-full w-full object-cover" />
       </motion.div>
       <div className="absolute inset-0 bg-[linear-gradient(180deg,rgb(11_15_20/0.72)_0%,rgb(11_15_20/0.28)_38%,rgb(11_15_20/0.88)_100%)]" />
       <div className="absolute inset-0 bg-[linear-gradient(105deg,rgb(11_15_20/0.82)_0%,rgb(11_15_20/0.35)_52%,transparent_78%)]" />

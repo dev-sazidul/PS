@@ -98,7 +98,7 @@ export function Footer({ navigation }: { navigation: Navigation }) {
         </div>
       </div>
       <p aria-hidden="true" className="display pointer-events-none relative z-[1] -mb-[0.22em] select-none overflow-hidden whitespace-nowrap text-center text-[clamp(3.6rem,18vw,22rem)] leading-none text-transparent [-webkit-text-stroke:1px_rgb(250_248_243/0.1)]">
-        FSolution
+        FutureSolutionAI
       </p>
     </footer>
   )

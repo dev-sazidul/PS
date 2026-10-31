@@ -13,16 +13,18 @@ export const EASE = [0.22, 1, 0.36, 1] as const
 
 export function Logo({ light = false, compact = false }: { light?: boolean; compact?: boolean }) {
   return (
-    <span className="flex items-center gap-3">
-      <svg width="38" height="38" viewBox="0 0 40 40" aria-hidden="true" className="shrink-0">
-        <rect width="40" height="40" rx="12" fill={light ? "#faf8f3" : "#0d1117"} />
-        <path d="M12.5 11.5h16M12.5 11.5v18M12.5 20.5h11.5" fill="none" stroke={light ? "#0d1117" : "#c9a76b"} strokeWidth="2.6" strokeLinecap="round" />
-        <circle cx="28.5" cy="28.5" r="2.6" fill={light ? "#176a60" : "#2a8f82"} />
-      </svg>
+    <span className="flex min-w-0 items-center gap-2.5">
+      <img
+        src="/brand/logo.jpg"
+        alt=""
+        width={44}
+        height={44}
+        className={`h-10 w-10 shrink-0 rounded-full object-cover sm:h-11 sm:w-11 ${light ? "shadow-[0_0_0_1px_rgb(46_168_255/0.55),0_0_18px_rgb(46_168_255/0.28)]" : "shadow-[0_0_0_1px_rgb(13_17_23/0.12)]"}`}
+      />
       {compact ? null : (
-        <span className="leading-none">
-          <span className={`block text-[1.08rem] font-semibold tracking-tight ${light ? "text-cream" : "text-ink"}`}>FSolution</span>
-          <span className={`mt-1 block text-[9.5px] uppercase tracking-[0.2em] ${light ? "text-cream/55" : "text-muted"}`}>Software & IT</span>
+        <span className="min-w-0 leading-none">
+          <span className={`block truncate text-[0.98rem] font-semibold tracking-tight sm:text-[1.05rem] ${light ? "text-cream" : "text-ink"}`}>FutureSolutionAI</span>
+          <span className={`mt-1 block text-[9px] uppercase tracking-[0.16em] sm:text-[9.5px] ${light ? "text-cream/55" : "text-muted"}`}>Software & IT</span>
         </span>
       )}
     </span>
@@ -463,7 +465,7 @@ export function PageError({ message, onRetry }: { message: string; onRetry?: () 
 export function Seo({ title, description, path = "", image }: { title: string; description: string; path?: string; image?: string }) {
   useEffect(() => {
     const url = siteUrl(path || "/")
-    const brand = import.meta.env.VITE_SITE_NAME || "FSolution"
+    const brand = import.meta.env.VITE_SITE_NAME || "FutureSolutionAI"
     const fullTitle = title.includes(brand) ? title : `${title} — ${brand}`
     document.title = fullTitle
     const upsert = (attr: "name" | "property", key: string, content: string) => {

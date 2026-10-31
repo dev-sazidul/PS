@@ -23,7 +23,7 @@ def test_settings_shape(client):
     response = client.get("/api/v1/settings")
     assert response.status_code == 200
     body = response.json()
-    assert body["company_name"] == "FSolution"
+    assert body["company_name"] == "FutureSolutionAI"
     assert body["hero"]["headline"]
 
 

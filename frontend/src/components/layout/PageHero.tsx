@@ -40,7 +40,7 @@ export function PageHero({
           <div className="blob blob-gold left-[-12%] top-[-30%] h-[48vw] w-[48vw] max-h-[620px] max-w-[620px]" />
           <div className="blob blob-teal right-[-10%] bottom-[-40%] h-[42vw] w-[42vw] max-h-[560px] max-w-[560px]" />
           <div className="pointer-events-none absolute right-[4%] top-[18%] hidden h-48 w-48 text-cream/30 lg:block 2xl:h-60 2xl:w-60">
-            <OrbitText text="FSolution · Design · Engineering · Operations · " />
+            <OrbitText text="FutureSolutionAI · Design · Engineering · Operations · " />
           </div>
         </>
       )}

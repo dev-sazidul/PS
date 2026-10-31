@@ -66,7 +66,8 @@ function LoginPage({ onLogin }: { onLogin: (email: string) => void }) {
   return (
     <main className="grid min-h-screen place-items-center bg-paper px-5">
       <form onSubmit={onSubmit} className="w-full max-w-md rounded-[1.6rem] bg-white p-8 shadow-[0_20px_60px_rgb(18_23_31/0.08)]">
-        <p className="eyebrow">FSolution</p>
+        <img src="/brand/logo.jpg" alt="FutureSolutionAI" width={64} height={64} className="h-16 w-16 rounded-full object-cover shadow-[0_0_0_1px_rgb(46_168_255/0.35)]" />
+        <p className="eyebrow mt-5">FutureSolutionAI</p>
         <h1 className="display mt-3 text-4xl">Admin sign in</h1>
         <label className="mt-6 block text-sm">
           Email
@@ -89,8 +90,9 @@ function AdminLayout({ email }: { email: string }) {
   return (
     <div className="min-h-screen bg-paper md:grid md:grid-cols-[250px_1fr]">
       <aside className="bg-ink text-cream md:min-h-screen">
-        <div className="px-5 py-6">
-          <p className="text-sm font-semibold">FSolution CMS</p>
+        <div className="flex items-center gap-3 px-5 py-6">
+          <img src="/brand/logo.jpg" alt="" width={36} height={36} className="h-9 w-9 rounded-full object-cover" />
+          <p className="text-sm font-semibold">FutureSolutionAI CMS</p>
           <p className="mt-1 text-xs text-cream/60">{email}</p>
         </div>
         <nav className="flex gap-1 overflow-x-auto px-3 pb-4 md:block md:space-y-1">

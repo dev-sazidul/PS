@@ -91,7 +91,7 @@ export function CaseStudiesPage() {
   if (!query.data) return <PageError message={query.error} onRetry={query.reload} />
   return (
     <>
-      <Seo title="Case studies" description="Sample and published case studies from FSolution." path="/case-studies" />
+      <Seo title="Case studies" description="Sample and published case studies from FutureSolutionAI." path="/case-studies" />
       <PageHero eyebrow="Case studies" title="The shape of the work" text="Each study names the constraint, the response, and the result. Sample studies are labeled." crumbs={[{ label: "Home", to: "/" }, { label: "Case studies" }]} />
       <section className="section-y">
         <div className="container-page space-y-6">
@@ -320,7 +320,7 @@ export function ResourcesPage() {
   const [featured, ...rest] = items
   return (
     <>
-      <Seo title="Resources" description="Essays, insights, news, whitepapers, and tutorials from FSolution." path="/resources" />
+      <Seo title="Resources" description="Essays, insights, news, whitepapers, and tutorials from FutureSolutionAI." path="/resources" />
       <PageHero eyebrow="Resources" title="Notes from the practice" text="Blog, technology insights, case studies, news, whitepapers, and tutorials." crumbs={[{ label: "Home", to: "/" }, { label: "Resources" }]} />
       <section className="section-y">
         <div className="container-page">

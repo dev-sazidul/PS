@@ -70,14 +70,14 @@ class LegalContent(BaseModel):
 
 
 class SeoContent(BaseModel):
-    title: str = "FSolution"
+    title: str = "FutureSolutionAI"
     description: str = ""
     keywords: str = ""
 
 
 class CompanySettingsIn(BaseModel):
-    company_name: str = "FSolution"
-    legal_name: str = "FSolution"
+    company_name: str = "FutureSolutionAI"
+    legal_name: str = "FutureSolutionAI"
     tagline: str = ""
     description: str = ""
     footer_blurb: str = ""

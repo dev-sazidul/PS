@@ -1,6 +1,6 @@
-# FSolution
+# FutureSolutionAI
 
-Corporate website and content system for a software development studio. The public site, admin dashboard, and API live in one repository. Sample copy, statistics, client marks, testimonials, products, case studies, and leadership profiles are placeholders. They are labeled in the interface and in the database.
+Corporate website and content system for FutureSolutionAI, a software development studio. The public site, admin dashboard, and API live in one repository. Sample copy, statistics, client marks, testimonials, products, case studies, and leadership profiles are placeholders. They are labeled in the interface and in the database.
 
 ## Structure
 

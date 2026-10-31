@@ -83,7 +83,7 @@ SERVICES = [
         "slug": "ui-ux-design",
         "icon": "PenTool",
         "summary": "Product design that makes complex work feel calm, legible, and fast.",
-        "description": "Design at FSolution is a decision practice. We clarify the task, the information hierarchy, and the states a screen must survive: empty, loading, error, and permission denied.\n\nVisual design follows the content. The goal is an interface staff can teach to a new colleague in an afternoon.",
+        "description": "Design at FutureSolutionAI is a decision practice. We clarify the task, the information hierarchy, and the states a screen must survive: empty, loading, error, and permission denied.\n\nVisual design follows the content. The goal is an interface staff can teach to a new colleague in an afternoon.",
         "features": ["Research and task mapping", "Interface systems", "Prototypes tested with users", "Design-to-engineering handoff"],
         "outcomes": ["Fewer support tickets caused by the interface", "A shared component language", "Decisions recorded, not trapped in files"],
         "process": [
@@ -392,7 +392,7 @@ PRODUCTS = [
         "ledgerline",
         "Finance operations, with the exceptions visible.",
         "A sample finance operations workspace for close, approvals, and the items that do not match.",
-        "Ledgerline is a demonstration product. It represents the kind of finance operations workspace FSolution builds: close tasks, approvals, and a queue for the entries that need a person. It is not a live financial system and the figures in its samples are not real.",
+        "Ledgerline is a demonstration product. It represents the kind of finance operations workspace FutureSolutionAI builds: close tasks, approvals, and a queue for the entries that need a person. It is not a live financial system and the figures in its samples are not real.",
         "Finance",
         "#1b655c",
         photo("photo-1551288049-bebda4e38f71"),
@@ -428,7 +428,7 @@ PRODUCTS = [
         "northstar",
         "A customer platform your service team will recognize.",
         "A sample CRM for accounts, cases, and the promises a company has already made.",
-        "Northstar is a demonstration customer platform. It stands in for the CRM and case tools FSolution implements. Sample records are fictional. Replace this product entry when a real product is ready to publish.",
+        "Northstar is a demonstration customer platform. It stands in for the CRM and case tools FutureSolutionAI implements. Sample records are fictional. Replace this product entry when a real product is ready to publish.",
         "Customer operations",
         "#9d4a36",
         photo("photo-1460925895917-afdab827c52f"),
@@ -739,7 +739,7 @@ RESOURCES = [
         "a-short-brief-on-delivery-risk",
         "whitepaper",
         "Sample whitepaper. The full document would be issued on request after legal review.",
-        """## What this is\n\nThis page is a sample brief, not a downloadable whitepaper. It sketches how FSolution talks about delivery risk: scope edges, integration unknowns, and the date that is actually a wish.\n\n## Ask for the real document\n\nWhen a genuine brief exists, replace this entry and attach the file. Until then, treat the text as demonstration copy.\n""",
+        """## What this is\n\nThis page is a sample brief, not a downloadable whitepaper. It sketches how FutureSolutionAI talks about delivery risk: scope edges, integration unknowns, and the date that is actually a wish.\n\n## Ask for the real document\n\nWhen a genuine brief exists, replace this entry and attach the file. Until then, treat the text as demonstration copy.\n""",
         "photo-1450101499163-c8848c66ca85",
         5,
         False,
@@ -817,7 +817,7 @@ CONTENT = {
 
 PRIVACY = """## Placeholder policy
 
-This privacy text is a demonstration draft for the FSolution website. Have counsel review it before the site is used in production.
+This privacy text is a demonstration draft for the FutureSolutionAI website. Have counsel review it before the site is used in production.
 
 ## Information submitted through the site
 
@@ -864,10 +864,10 @@ Use the email address in the footer for questions about these draft terms.
 
 def default_settings() -> dict:
     return {
-        "company_name": "FSolution",
-        "legal_name": "FSolution",
+        "company_name": "FutureSolutionAI",
+        "legal_name": "FutureSolutionAI",
         "tagline": "Software for companies that intend to last.",
-        "description": "FSolution is a software studio. We design, build, and look after digital products and operational systems for organizations that need the work to hold up after launch.",
+        "description": "FutureSolutionAI is a software studio. We design, build, and look after digital products and operational systems for organizations that need the work to hold up after launch.",
         "footer_blurb": "A software studio for custom products, platforms, and the long life of a system after it ships.",
         "demo_notice": "Demonstration website. Statistics, client marks, testimonials, project stories, products, and leadership profiles are placeholders until real company information is added in the admin.",
         "email": "hello@example.com",
@@ -880,7 +880,7 @@ def default_settings() -> dict:
             "eyebrow": "Software development and IT solutions",
             "headline": "Software crafted for companies that intend to last.",
             "highlight": "intend to last",
-            "description": "FSolution designs, engineers, and looks after digital products for organizations that need more than a launch. We stay from the first architecture decision through the years of operation that follow.",
+            "description": "FutureSolutionAI designs, engineers, and looks after digital products for organizations that need more than a launch. We stay from the first architecture decision through the years of operation that follow.",
             "primary_label": "Explore services",
             "primary_href": "/services",
             "secondary_label": "Start a project",
@@ -931,7 +931,7 @@ def default_settings() -> dict:
             "vision": "A studio known for calm delivery and systems that still make sense years later.",
             "story_title": "A studio built around the life of a system",
             "story": [
-                "FSolution exists for organizations that have outgrown a template and are not interested in a science project. The work is custom software, product design, and the operational care that follows a launch.",
+                "FutureSolutionAI exists for organizations that have outgrown a template and are not interested in a science project. The work is custom software, product design, and the operational care that follows a launch.",
                 "We start by naming the record the system must own and the exceptions the business already knows by heart. Estimates come after that conversation, not before it.",
                 "This about text is editable in company settings. Treat it as starter copy until the real company story replaces it.",
             ],
@@ -963,7 +963,7 @@ def default_settings() -> dict:
             "team_eyebrow": "Leadership",
             "team_title": "The seats accountable for the work",
             "team_text": "Add real executives here when names, biographies, and portraits are ready.",
-            "team_notice": "These profiles are placeholders. Portraits are stock photographs, not employees of FSolution.",
+            "team_notice": "These profiles are placeholders. Portraits are stock photographs, not employees of FutureSolutionAI.",
             "culture_eyebrow": "Studio",
             "culture_title": "How the work is meant to feel",
             "culture_text": "A few habits we hire for, and a gallery waiting for real studio photography.",
@@ -976,7 +976,7 @@ def default_settings() -> dict:
             "resources_text": "Essays, briefs, and studio news. Sample writing until the editorial calendar is real.",
             "clients_eyebrow": "Partnerships",
             "clients_title": "Marks reserved for real clients",
-            "clients_notice": "The names below are placeholder marks. They are not clients of FSolution.",
+            "clients_notice": "The names below are placeholder marks. They are not clients of FutureSolutionAI.",
             "stats_notice": "These figures are illustrative placeholders for layout. Replace them with verified company metrics before publishing.",
             "careers_eyebrow": "Careers",
             "careers_title": "Join the team",
@@ -988,9 +988,9 @@ def default_settings() -> dict:
         "careers_intro": "Sample openings are listed so the hiring flow can be reviewed. Edit each role, or unpublish it, before inviting applications from real candidates.",
         "legal": {"privacy": PRIVACY, "terms": TERMS},
         "seo": {
-            "title": "FSolution — Software development and IT solutions",
-            "description": "FSolution designs, builds, and looks after custom software, web and mobile products, and operational platforms.",
-            "keywords": "software development, custom software, web applications, IT solutions, FSolution",
+            "title": "FutureSolutionAI — Software development and IT solutions",
+            "description": "FutureSolutionAI designs, builds, and looks after custom software, web and mobile products, and operational platforms.",
+            "keywords": "software development, custom software, web applications, IT solutions, FutureSolutionAI",
         },
         "is_sample": True,
     }
