@@ -1,5 +1,6 @@
 import { useState } from "react"
 import type { FormEvent } from "react"
+import { Check } from "lucide-react"
 import { api } from "@/services/api"
 import { Button } from "@/components/ui/primitives"
 
@@ -10,11 +11,13 @@ type Props = {
   defaultService?: string
   heading?: string
   text?: string
+  tone?: "light" | "dark"
 }
 
-export function ContactForm({ services, defaultService = "", heading, text }: Props) {
+export function ContactForm({ services, defaultService = "", heading, text, tone = "light" }: Props) {
   const [status, setStatus] = useState<"idle" | "sending" | "sent" | "error">("idle")
   const [error, setError] = useState("")
+  const dark = tone === "dark"
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -44,13 +47,19 @@ export function ContactForm({ services, defaultService = "", heading, text }: Pr
     }
   }
 
+  const shell = dark ? "glass rounded-xl2 p-6 text-cream md:p-8" : "rounded-xl2 border border-line bg-white p-6 shadow-soft md:p-8 xl:p-10"
+  const label = `mb-1.5 block text-[13px] font-medium ${dark ? "text-cream/80" : "text-ink-soft"}`
+
   if (status === "sent") {
     return (
-      <div className="rounded-[1.6rem] bg-white p-8 shadow-[0_20px_60px_rgb(18_23_31/0.08)]">
-        <p className="eyebrow">Received</p>
-        <h3 className="display mt-3 text-4xl">Thank you. We have the brief.</h3>
-        <p className="mt-3 text-muted">A person will read it. This is not an automated project commitment.</p>
-        <button type="button" className="mt-6 text-sm font-medium text-teal" onClick={() => setStatus("idle")}>
+      <div className={shell} role="status">
+        <span className="grid h-12 w-12 place-items-center rounded-full bg-mist text-teal">
+          <Check size={20} />
+        </span>
+        <p className="eyebrow mt-6">Received</p>
+        <h3 className="display text-display-4 mt-3">Thank you. We have the brief.</h3>
+        <p className={`mt-3 ${dark ? "text-cream/70" : "text-muted"}`}>A person will read it and reply within two working days. This is not an automated project commitment.</p>
+        <button type="button" className="link-ul mt-6 text-sm font-medium text-teal" onClick={() => setStatus("idle")}>
           Send another note
         </button>
       </div>
@@ -58,28 +67,28 @@ export function ContactForm({ services, defaultService = "", heading, text }: Pr
   }
 
   return (
-    <form onSubmit={onSubmit} className="rounded-[1.6rem] bg-white p-6 shadow-[0_20px_60px_rgb(18_23_31/0.08)] md:p-8">
-      {heading ? <h3 className="display text-3xl">{heading}</h3> : null}
-      {text ? <p className="mt-2 text-sm leading-relaxed text-muted">{text}</p> : null}
-      <div className={`grid gap-4 ${heading ? "mt-6" : ""} sm:grid-cols-2`}>
-        <label className="block text-sm">
-          <span className="mb-1.5 block font-medium">Name</span>
-          <input className="field" name="name" required minLength={2} autoComplete="name" />
+    <form onSubmit={onSubmit} className={shell}>
+      {heading ? <h3 className="display text-display-4">{heading}</h3> : null}
+      {text ? <p className={`mt-2 text-sm leading-relaxed ${dark ? "text-cream/70" : "text-muted"}`}>{text}</p> : null}
+      <div className={`grid gap-4 sm:grid-cols-2 ${heading || text ? "mt-7" : ""}`}>
+        <label className="block">
+          <span className={label}>Name</span>
+          <input className="field" name="name" required minLength={2} autoComplete="name" placeholder="Your full name" />
         </label>
-        <label className="block text-sm">
-          <span className="mb-1.5 block font-medium">Email</span>
-          <input className="field" type="email" name="email" required autoComplete="email" />
+        <label className="block">
+          <span className={label}>Email</span>
+          <input className="field" type="email" name="email" required autoComplete="email" placeholder="you@company.com" />
         </label>
-        <label className="block text-sm">
-          <span className="mb-1.5 block font-medium">Company</span>
-          <input className="field" name="company" autoComplete="organization" />
+        <label className="block">
+          <span className={label}>Company</span>
+          <input className="field" name="company" autoComplete="organization" placeholder="Company or organization" />
         </label>
-        <label className="block text-sm">
-          <span className="mb-1.5 block font-medium">Phone</span>
-          <input className="field" name="phone" autoComplete="tel" />
+        <label className="block">
+          <span className={label}>Phone</span>
+          <input className="field" name="phone" autoComplete="tel" placeholder="Optional" />
         </label>
-        <label className="block text-sm">
-          <span className="mb-1.5 block font-medium">Service</span>
+        <label className="block">
+          <span className={label}>Service</span>
           <select className="field" name="service" required defaultValue={defaultService}>
             <option value="" disabled>
               Select a service
@@ -89,13 +98,11 @@ export function ContactForm({ services, defaultService = "", heading, text }: Pr
                 {service.title}
               </option>
             ))}
-            {defaultService && !services.some((service) => service.title === defaultService) ? (
-              <option value={defaultService}>{defaultService}</option>
-            ) : null}
+            {defaultService && !services.some((service) => service.title === defaultService) ? <option value={defaultService}>{defaultService}</option> : null}
           </select>
         </label>
-        <label className="block text-sm">
-          <span className="mb-1.5 block font-medium">Project budget (optional)</span>
+        <label className="block">
+          <span className={label}>Project budget (optional)</span>
           <select className="field" name="budget" defaultValue="">
             <option value="">Select a range</option>
             {BUDGETS.map((budget) => (
@@ -103,17 +110,22 @@ export function ContactForm({ services, defaultService = "", heading, text }: Pr
             ))}
           </select>
         </label>
-        <label className="block text-sm sm:col-span-2">
-          <span className="mb-1.5 block font-medium">Project details</span>
+        <label className="block sm:col-span-2">
+          <span className={label}>Project details</span>
           <textarea className="field min-h-36 resize-y" name="message" required minLength={10} placeholder="What are you building, and what does success look like?" />
         </label>
       </div>
       <input className="hidden" tabIndex={-1} autoComplete="off" name="fax_number" aria-hidden="true" />
-      {error ? <p className="mt-4 text-sm text-rust">{error}</p> : null}
-      <div className="mt-6">
-        <Button type="submit" disabled={status === "sending"}>
+      {error ? (
+        <p className="mt-4 text-sm text-rust" role="alert">
+          {error}
+        </p>
+      ) : null}
+      <div className="mt-7 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <Button type="submit" size="lg" arrow disabled={status === "sending"} className="w-full sm:w-auto">
           {status === "sending" ? "Sending…" : "Submit inquiry"}
         </Button>
+        <p className={`text-xs ${dark ? "text-cream/55" : "text-muted"}`}>Your details are stored securely and used only to reply to this request.</p>
       </div>
     </form>
   )

@@ -1,10 +1,10 @@
-import { motion } from "framer-motion"
+import { AnimatePresence, motion } from "framer-motion"
 import { useEffect } from "react"
 import { Outlet, useLocation } from "react-router-dom"
 import { CursorMascot } from "@/components/cursor/CursorMascot"
 import { Footer } from "@/components/layout/Footer"
 import { Navbar } from "@/components/layout/Navbar"
-import { PageError, PageLoader } from "@/components/ui/primitives"
+import { EASE, PageError, PageLoader } from "@/components/ui/primitives"
 import { useQuery } from "@/hooks/useQuery"
 import type { Navigation } from "@/services/types"
 import { siteUrl } from "@/services/format"
@@ -14,8 +14,15 @@ export function SiteLayout() {
   const navigation = useQuery<Navigation>("/navigation")
 
   useEffect(() => {
-    window.scrollTo({ top: 0, behavior: "instant" in window ? "auto" : "auto" })
-  }, [location.pathname])
+    if (location.hash) {
+      const target = document.getElementById(location.hash.slice(1))
+      if (target) {
+        target.scrollIntoView({ behavior: "smooth", block: "start" })
+        return
+      }
+    }
+    window.scrollTo({ top: 0, left: 0, behavior: "auto" })
+  }, [location.pathname, location.hash])
 
   useEffect(() => {
     const settings = navigation.data?.settings
@@ -34,6 +41,7 @@ export function SiteLayout() {
       telephone: settings.phone,
       description: settings.seo.description,
       address: settings.address,
+      sameAs: Object.values(settings.socials || {}).filter(Boolean),
     })
     if (!existing) document.head.appendChild(script)
   }, [navigation.data])
@@ -47,15 +55,11 @@ export function SiteLayout() {
         Skip to content
       </a>
       <Navbar navigation={navigation.data} />
-      <motion.main
-        id="main"
-        key={location.pathname}
-        initial={{ opacity: 0, y: 12 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.45, ease: "easeOut" }}
-      >
-        <Outlet context={navigation.data} />
-      </motion.main>
+      <AnimatePresence mode="wait" initial={false}>
+        <motion.main id="main" key={location.pathname} initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8, transition: { duration: 0.22 } }} transition={{ duration: 0.5, ease: EASE }}>
+          <Outlet context={navigation.data} />
+        </motion.main>
+      </AnimatePresence>
       <Footer navigation={navigation.data} />
       <CursorMascot />
     </div>
