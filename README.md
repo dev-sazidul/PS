@@ -5,27 +5,30 @@ Corporate website and content system for FutureSolutionAI, a software developmen
 ## Structure
 
 ```text
-frontend/     React, Vite, TypeScript, Tailwind, Framer Motion, GSAP
-backend/      FastAPI, Motor, MongoDB, JWT admin auth
+web/          Next.js, React, TypeScript, Tailwind. Server-rendered public site and admin.
+api/          NestJS REST API, MongoDB, JWT admin auth
+frontend/     Previous Vite client, kept as the pre-migration source
+backend/      Previous FastAPI service, kept as the pre-migration source
 docs/         Architecture and API notes
 ```
+
+The public routes, admin dashboard, MongoDB collections, and visual design are unchanged. Next.js renders the existing interface on the server and adds canonical URLs, Open Graph tags, `sitemap.xml`, `robots.txt`, and JSON-LD. NestJS serves the same `/api/v1` contract the pages already call.
 
 ## Requirements
 
 - Node.js 22+
-- Python 3.12+ (developed on 3.14)
 - MongoDB 7, local or via Docker
 
 ## Environment
 
 ```bash
-cp backend/.env.example backend/.env
-cp frontend/.env.example frontend/.env
+cp api/.env.example api/.env
+cp web/.env.example web/.env.local
 ```
 
 Change `JWT_SECRET` and `ADMIN_PASSWORD` before any shared or production deployment. The example password is only for local development.
 
-Optional Cloudinary variables in `backend/.env` store uploads remotely. When they are empty, files are saved under `backend/uploads` and served from `/uploads`.
+Optional Cloudinary variables in `api/.env` store uploads remotely. When they are empty, files are saved under `api/uploads` and served from `/uploads`.
 
 ## Run locally
 
@@ -35,40 +38,40 @@ Start MongoDB:
 docker compose up -d
 ```
 
-Backend:
+On a machine without Docker, MongoDB 7 can be installed with Homebrew: `brew install mongodb-community@7.0` and `brew services start mongodb-community@7.0`.
+
+API:
 
 ```bash
-cd backend
-python3 -m venv .venv
-source .venv/bin/activate
-pip install -r requirements.txt
-python -m app.seed
-uvicorn app.main:app --reload --port 8000
+cd api
+npm install
+npm run seed
+npm run start:dev
 ```
 
-The API creates the first administrator from `ADMIN_EMAIL` and `ADMIN_PASSWORD` when that account does not exist. `python -m app.seed` loads demonstration content. Run it again with `--force` only when you intend to replace seeded collections and company settings.
+The API creates the first administrator from `ADMIN_EMAIL` and `ADMIN_PASSWORD` when that account does not exist. `npm run seed` loads demonstration content only into empty collections. Run it with `-- --force` only when you intend to replace seeded collections and company settings.
 
-Frontend:
+Website:
 
 ```bash
-cd frontend
+cd web
 npm install
 npm run dev
 ```
 
-- Site: http://localhost:5173
-- Admin: http://localhost:5173/admin/login
-- API docs: http://localhost:8000/docs
+- Site: http://localhost:3000
+- Admin: http://localhost:3000/admin/login
+- Health: http://127.0.0.1:8000/api/v1/health
 - Local admin email: the value of `ADMIN_EMAIL` (example: `admin@example.com`)
 
-The Vite dev server proxies `/api`, `/uploads`, and `/sitemap.xml` to the API.
+The Next.js dev server proxies `/api` and `/uploads` to the NestJS API. Server components also call `API_INTERNAL_URL` directly so the first HTML response already contains page content.
 
 ## Tests
 
 ```bash
-cd backend
-pytest
-cd ../frontend
+cd api
+npm run build
+cd ../web
 npm run build
 ```
 

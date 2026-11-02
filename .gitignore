@@ -8,6 +8,10 @@ __pycache__/
 .mypy_cache/
 node_modules/
 dist/
+.next/
+.env.local
+api/uploads/*
+!api/uploads/.gitkeep
 *.tsbuildinfo
 backend/uploads/*
 !backend/uploads/.gitkeep
