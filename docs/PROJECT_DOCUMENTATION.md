@@ -2,7 +2,7 @@
 
 ## Architecture
 
-The browser loads a React single-page application. Public pages and the admin dashboard call a FastAPI service. FastAPI stores content in MongoDB through Motor. Uploaded images stay on local disk unless Cloudinary credentials are set.
+The public site and admin dashboard are a Next.js application in `web/`. They call the NestJS API in `api/`. NestJS stores content in MongoDB. Uploaded images stay on local disk unless Cloudinary credentials are set.
 
 Authentication is JWT, issued by `POST /api/v1/auth/login`. Mutating content routes and all inquiry/application reads require an administrator token. Public visitors can read published content and submit inquiries or job applications.
 
@@ -29,8 +29,6 @@ Company name, hero, statistics, technologies, gallery, about text, legal pages, 
 Slug collections have a unique index on `slug`. Inquiries and applications are indexed by `created_at` and `status`. Timestamps are stored on each document.
 
 ## API
-
-Interactive documentation is generated at `/docs`.
 
 | Method | Path | Access |
 | --- | --- | --- |
@@ -69,7 +67,7 @@ Admin routes live under `/admin`.
 
 ## Environment
 
-See `backend/.env.example` and `frontend/.env.example`.
+See `api/.env.example` and `web/.env.example`.
 
 | Variable | Role |
 | --- | --- |
@@ -82,12 +80,13 @@ See `backend/.env.example` and `frontend/.env.example`.
 | `SITE_URL` | Absolute site URL used in the sitemap |
 | `UPLOAD_DIR` / `MAX_UPLOAD_MB` | Local upload storage and limit |
 | `CLOUDINARY_*` | Optional remote image storage |
-| `VITE_API_URL` | API prefix, `/api/v1` in local development |
-| `VITE_SITE_URL` | Canonical origin for meta tags |
+| `NEXT_PUBLIC_API_URL` | Browser API prefix, `/api/v1` in local development |
+| `NEXT_PUBLIC_SITE_URL` | Canonical origin for meta tags |
+| `API_INTERNAL_URL` | API origin used by the Next.js server |
 
 ## Seed data
 
-`python -m app.seed` inserts demonstration documents when a collection is empty. `--force` deletes and replaces those collections and the company settings document. Seed records set `is_sample` or `is_placeholder`. The public site shows those labels.
+`npm run seed` in `api/` inserts demonstration documents when a collection is empty. `npm run seed -- --force` deletes and replaces those collections and the company settings document. Seed records set `is_sample` or `is_placeholder`. The public site shows those labels.
 
 ## Security notes
 

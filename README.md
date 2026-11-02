@@ -7,8 +7,6 @@ Corporate website and content system for FutureSolutionAI, a software developmen
 ```text
 web/          Next.js, React, TypeScript, Tailwind. Server-rendered public site and admin.
 api/          NestJS REST API, MongoDB, JWT admin auth
-frontend/     Previous Vite client, kept as the pre-migration source
-backend/      Previous FastAPI service, kept as the pre-migration source
 docs/         Architecture and API notes
 ```
 

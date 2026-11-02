@@ -13,8 +13,6 @@ dist/
 api/uploads/*
 !api/uploads/.gitkeep
 *.tsbuildinfo
-backend/uploads/*
-!backend/uploads/.gitkeep
 npm-install.log
 npm-trace.log
 npm-view.log
