@@ -1,7 +1,7 @@
 # Tests every pull request and every push to main. A push to main then builds the Docker
 # image here, copies it to the VPS over SSH, and restarts the site with docker compose.
 # The VPS needs only Docker and the .env file. No source code, registry, or GitHub access.
-# One-time setup, secrets, and variables: "Deploy from GitHub" in README.md.
+# One-time VPS setup, secrets, and variables: docs/vps-setup.md.
 name: CI/CD
 
 on:
@@ -53,7 +53,7 @@ jobs:
       cancel-in-progress: false
     env:
       IMAGE: fsolution-web
-      DEPLOY_PATH: ${{ vars.DEPLOY_PATH || '/opt/fsolution' }}
+      DEPLOY_PATH: ${{ vars.DEPLOY_PATH || '/var/www/fsolution' }}
     steps:
       - name: Check deploy settings
         env:
@@ -66,7 +66,7 @@ jobs:
           missing=0
           for name in SITE_URL VPS_HOST VPS_USER VPS_SSH_KEY VPS_KNOWN_HOSTS; do
             if [ -z "${!name}" ]; then
-              echo "::error::$name is not set. See \"Deploy from GitHub\" in README.md."
+              echo "::error::$name is not set. See docs/vps-setup.md, step 9."
               missing=1
             fi
           done
