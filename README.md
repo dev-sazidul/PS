@@ -121,7 +121,7 @@ Add these variables. They are fixed into the image at build time, so change them
 | `MAX_UPLOAD_MB` | Optional. Default `8` |
 | `DEPLOY_PATH` | Optional. Absolute folder on the VPS. Default `/opt/fsolution` |
 
-The deploy job runs in a GitHub environment named `production`, which GitHub creates on the first run. To make deploys wait for approval, add required reviewers to that environment.
+To make deploys wait for approval, create an environment under Settings, then Environments, add required reviewers to it, and add `environment: <its name>` to the `deploy` job.
 
 ### Releases and rollback
 

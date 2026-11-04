@@ -47,7 +47,6 @@ jobs:
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 30
-    environment: production
     # One deploy at a time. A newer push waits for the running deploy instead of cutting it off.
     concurrency:
       group: production
