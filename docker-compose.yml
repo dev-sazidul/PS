@@ -1,5 +1,7 @@
 # Run with: docker compose up -d --build
 # Settings come from .env next to this file. Copy .env.example to .env first.
+# The fixed project name keeps the data volume the same whatever the folder is called.
+name: fsolution
 services:
   web:
     build:
