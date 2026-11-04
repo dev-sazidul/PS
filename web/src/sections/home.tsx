@@ -9,7 +9,7 @@ import type { HomePayload } from "@/services/types"
 import { copyOf } from "@/services/format"
 import { ContactForm } from "@/components/forms/ContactForm"
 import { IndustryCard, PersonCard, ProductRow, ProjectCard, ResourceFeature, ResourceRow, ServiceRow } from "@/components/content/Cards"
-import { Button, CountUp, EASE, IconButton, ImageReveal, Marquee, Media, Notice, OrbitText, Reveal, SampleBadge, SectionHeading, Seo, SplitHeadline, Stagger, StaggerItem } from "@/components/ui/primitives"
+import { Button, CountUp, EASE, IconButton, ImageReveal, Marquee, Media, Notice, OrbitText, Reveal, SampleBadge, SectionHeading, SplitHeadline, Stagger, StaggerItem } from "@/components/ui/primitives"
 
 type Settings = HomePayload["settings"]
 
@@ -654,7 +654,6 @@ export function ContactBand({ data }: { data: HomePayload }) {
 export function NotFoundPage() {
   return (
     <section className="dark-band grain relative overflow-hidden text-cream">
-      <Seo title="Page not found" description="The address may have changed, or the page was never published." path="/404" />
       <div className="blob blob-teal right-[-10%] top-[-10%] h-[40vw] w-[40vw] max-h-[600px] max-w-[600px]" />
       <div className="container-page relative z-[2] flex min-h-[100svh] flex-col justify-center py-32">
         <p className="font-mono text-sm text-gold-2">Error 404</p>

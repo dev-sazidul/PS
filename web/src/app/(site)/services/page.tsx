@@ -1,17 +1,13 @@
 import { ServicesPage } from "@/views/site"
-import { makeIndex } from "@/lib/routes"
+import { pageMetadata } from "@/lib/seo"
 import { copyOf } from "@/services/format"
-import type { Navigation, Page, Service } from "@/services/types"
+import { getNavigation, listPublished } from "@/server/content"
+import type { Service } from "@/services/types"
 
-const route = makeIndex<Page<Service>>({
-  Component: ServicesPage,
-  apiPath: "/services?page_size=100",
-  path: "/services",
-  meta: (_data, nav: Navigation | null) => ({
-    title: "Services",
-    description: copyOf(nav?.settings.homepage_copy, "services_text"),
-  }),
-})
+export function generateMetadata() {
+  return pageMetadata({ title: "Services", description: copyOf(getNavigation().settings.homepage_copy, "services_text"), path: "/services" })
+}
 
-export const generateMetadata = route.generateMetadata
-export default route.Page
+export default function Page() {
+  return <ServicesPage services={listPublished<Service>("services")} />
+}

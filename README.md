@@ -1,75 +1,92 @@
 # FutureSolutionAI
 
-Corporate website and content system for FutureSolutionAI, a software development studio. The public site, admin dashboard, and API live in one repository. Sample copy, statistics, client marks, testimonials, products, case studies, and leadership profiles are placeholders. They are labeled in the interface and in the database.
+Corporate website and content system for FutureSolutionAI, a software development studio. The public site and the admin dashboard are one Next.js application backed by a SQLite file. Sample copy, statistics, client marks, testimonials, products, case studies, and leadership profiles are placeholders. They are labeled in the interface and in the database.
 
 ## Structure
 
 ```text
-web/          Next.js, React, TypeScript, Tailwind. Server-rendered public site and admin.
-api/          NestJS REST API, MongoDB, JWT admin auth
-docs/         Architecture and API notes
+web/                 Next.js app: public site, admin dashboard, and all server logic
+  src/app/           Routes. Pages read data on the server; forms and admin edits use Server Actions
+  src/server/        Database, validation, auth, uploads. Server-only code, never sent to the browser
+  src/views/         Page components for the public site
+  src/admin/         Admin dashboard components
+  scripts/seed.ts    Loads demonstration content
+  tests/             Tests for the server layer
+  Dockerfile         Production image
+docker-compose.yml   Runs the image with a volume for the database and uploads
+docs/                Architecture notes
 ```
 
-The public routes, admin dashboard, MongoDB collections, and visual design are unchanged. Next.js renders the existing interface on the server and adds canonical URLs, Open Graph tags, `sitemap.xml`, `robots.txt`, and JSON-LD. NestJS serves the same `/api/v1` contract the pages already call.
+There is no public REST API. Pages call functions in `src/server/` directly, and the contact form, job applications, and every admin change go through Next.js Server Actions.
 
 ## Requirements
 
-- Node.js 22+
-- MongoDB 7, local or via Docker
-
-## Environment
-
-```bash
-cp api/.env.example api/.env
-cp web/.env.example web/.env.local
-```
-
-Change `JWT_SECRET` and `ADMIN_PASSWORD` before any shared or production deployment. The example password is only for local development.
-
-Optional Cloudinary variables in `api/.env` store uploads remotely. When they are empty, files are saved under `api/uploads` and served from `/uploads`.
+- Node.js 22 or newer
+- A persistent disk for the SQLite file and uploads. SQLite does not work on serverless hosts such as Vercel or Netlify, where the file system is temporary. Use a VPS, a container with a mounted volume, or any host that runs `next start` as a long-lived process.
 
 ## Run locally
 
-Start MongoDB:
-
-```bash
-docker compose up -d
-```
-
-On a machine without Docker, MongoDB 7 can be installed with Homebrew: `brew install mongodb-community@7.0` and `brew services start mongodb-community@7.0`.
-
-API:
-
-```bash
-cd api
-npm install
-npm run seed
-npm run start:dev
-```
-
-The API creates the first administrator from `ADMIN_EMAIL` and `ADMIN_PASSWORD` when that account does not exist. `npm run seed` loads demonstration content only into empty collections. Run it with `-- --force` only when you intend to replace seeded collections and company settings.
-
-Website:
-
 ```bash
 cd web
+cp .env.example .env.local
 npm install
+npm run seed
 npm run dev
 ```
 
 - Site: http://localhost:3000
-- Admin: http://localhost:3000/admin/login
-- Health: http://127.0.0.1:8000/api/v1/health
-- Local admin email: the value of `ADMIN_EMAIL` (example: `admin@example.com`)
+- Admin: http://localhost:3000/admin/login, with `ADMIN_EMAIL` and `ADMIN_PASSWORD` from `.env.local`
 
-The Next.js dev server proxies `/api` and `/uploads` to the NestJS API. Server components also call `API_INTERNAL_URL` directly so the first HTML response already contains page content.
+The database is created at `web/data/fsolution.db` on first use. `npm run seed` loads demonstration content into empty tables only. Run `npm run seed -- --force` to replace seeded tables and the company settings.
+
+In development, a missing `JWT_SECRET` falls back to a temporary random key, so admin sessions end when the dev server restarts.
+
+## Production
+
+```bash
+cd web
+npm ci
+npm run build
+npm run seed        # first deployment only
+npm start
+```
+
+Before starting:
+
+- Set `JWT_SECRET` to at least 32 random characters. The server exits at startup if it is missing or weak.
+- Set `ADMIN_PASSWORD` to a real password. The example value is refused in production.
+- Set `NEXT_PUBLIC_SITE_URL` before `npm run build`, because it is fixed into the build.
+- Point `DATABASE_PATH` and `UPLOAD_DIR` at a persistent volume and back that folder up. The `.db` file holds all content, inquiries, and applications.
+- Serve the site over HTTPS behind a reverse proxy that sets `X-Forwarded-For`; rate limits use it. Session cookies are `Secure` in production.
+
+Run a single instance. Rate limits are kept in memory, and SQLite expects one writer process.
+
+## Docker
+
+```bash
+cp .env.example .env    # in the repository root; fill in JWT_SECRET and ADMIN_PASSWORD
+docker compose up -d --build
+```
+
+- Site: http://localhost:3000 (change the host port with `PORT` in `.env`)
+- Admin: http://localhost:3000/admin/login, with `ADMIN_EMAIL` and `ADMIN_PASSWORD` from `.env`
+
+The database and uploads live in the `fsolution-data` volume, mounted at `/app/data`. On the first start, with an empty volume, the container loads the starter content and creates the administrator. Set `SEED_ON_FIRST_START=false` to start with empty tables. Later starts leave the data alone.
+
+- `SITE_URL`, `SITE_NAME`, and `MAX_UPLOAD_MB` are fixed into the image. Rebuild with `docker compose up -d --build` after changing them.
+- Logs: `docker compose logs -f web`
+- Load starter content into empty tables again: `docker compose exec web node seed.cjs`
+- Back up the database: `docker compose cp web:/app/data ./backup` (stop the container first, or copy all three `fsolution.db*` files together)
+- `docker compose down` keeps the volume. `docker compose down -v` deletes the database and uploads.
+
+The image runs as a non-root user and listens on port 3000. Put it behind an HTTPS reverse proxy for a public site. Session cookies are `Secure`, so sign-in works over HTTPS and on `http://localhost`. To sign in over plain HTTP on a private network address, set `COOKIE_SECURE=false`.
 
 ## Tests
 
 ```bash
-cd api
-npm run build
-cd ../web
+cd web
+npm test            # server layer: database, validation, auth, uploads, rate limits
+npm run typecheck
 npm run build
 ```
 

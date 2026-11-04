@@ -1,23 +1,11 @@
 import { LegalPage } from "@/views/library"
-import { SeedProvider } from "@/lib/seed"
 import { pageMetadata } from "@/lib/seo"
-import { serverGet } from "@/lib/server-api"
-import type { Navigation } from "@/services/types"
+import { getNavigation } from "@/server/content"
 
-export async function generateMetadata() {
-  const nav = await serverGet<Navigation>("/navigation")
-  return pageMetadata({
-    title: "Privacy Policy",
-    description: `Privacy Policy for ${nav?.settings.company_name || "FutureSolutionAI"}.`,
-    path: "/privacy",
-  })
+export function generateMetadata() {
+  return pageMetadata({ title: "Privacy Policy", description: `Privacy Policy for ${getNavigation().settings.company_name || "FutureSolutionAI"}.`, path: "/privacy" })
 }
 
-export default async function Page() {
-  const nav = await serverGet<Navigation>("/navigation")
-  return (
-    <SeedProvider entries={{}} navigation={nav}>
-      <LegalPage kind="privacy" />
-    </SeedProvider>
-  )
+export default function Page() {
+  return <LegalPage kind="privacy" />
 }

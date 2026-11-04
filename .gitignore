@@ -10,8 +10,11 @@ node_modules/
 dist/
 .next/
 .env.local
-api/uploads/*
-!api/uploads/.gitkeep
+# SQLite database and uploaded files
+web/data/
+*.db
+*.db-wal
+*.db-shm
 *.tsbuildinfo
 npm-install.log
 npm-trace.log

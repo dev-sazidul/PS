@@ -5,7 +5,7 @@ import type { CSSProperties, MouseEvent, ReactNode } from "react"
 import { Link } from "@/lib/router"
 import { motion } from "framer-motion"
 import { ArrowRight, ArrowUpRight } from "lucide-react"
-import { headlineParts, mediaUrl, siteUrl } from "@/services/format"
+import { headlineParts, mediaUrl } from "@/services/format"
 
 export const EASE = [0.22, 1, 0.36, 1] as const
 
@@ -434,23 +434,12 @@ export function OrbitText({ text, className = "" }: { text: string; className?: 
 /* States                                                              */
 /* ------------------------------------------------------------------ */
 
-export function PageLoader() {
-  return (
-    <div className="grid min-h-[60vh] place-items-center px-6 py-24">
-      <div className="text-center">
-        <div className="mx-auto h-10 w-10 animate-[spin_1.4s_linear_infinite] rounded-full border-2 border-line border-t-teal" />
-        <p className="mono-label mt-5 text-muted">Loading</p>
-      </div>
-    </div>
-  )
-}
-
 export function PageError({ message, onRetry }: { message: string; onRetry?: () => void }) {
   return (
     <div className="container-page py-32">
       <p className="eyebrow">Connection</p>
       <h1 className="display text-display-3 mt-4">The site content could not be loaded.</h1>
-      <p className="mt-4 max-w-xl text-muted">{message || "Start the API and MongoDB, then try again."}</p>
+      <p className="mt-4 max-w-xl text-muted">{message || "Please try again in a moment."}</p>
       {onRetry ? (
         <div className="mt-6">
           <Button onClick={onRetry}>Try again</Button>
@@ -458,46 +447,4 @@ export function PageError({ message, onRetry }: { message: string; onRetry?: () 
       ) : null}
     </div>
   )
-}
-
-/* ------------------------------------------------------------------ */
-/* SEO                                                                 */
-/* ------------------------------------------------------------------ */
-
-export function Seo({ title, description, path = "", image }: { title: string; description: string; path?: string; image?: string }) {
-  useEffect(() => {
-    const url = siteUrl(path || "/")
-    const brand = process.env.NEXT_PUBLIC_SITE_NAME || "FutureSolutionAI"
-    const fullTitle = title.includes(brand) ? title : `${title} — ${brand}`
-    document.title = fullTitle
-    const upsert = (attr: "name" | "property", key: string, content: string) => {
-      let node = document.head.querySelector(`meta[${attr}="${key}"]`)
-      if (!node) {
-        node = document.createElement("meta")
-        node.setAttribute(attr, key)
-        document.head.appendChild(node)
-      }
-      node.setAttribute("content", content)
-    }
-    upsert("name", "description", description)
-    upsert("property", "og:title", fullTitle)
-    upsert("property", "og:description", description)
-    upsert("property", "og:url", url)
-    upsert("property", "og:type", "website")
-    upsert("name", "twitter:card", image ? "summary_large_image" : "summary")
-    upsert("name", "twitter:title", fullTitle)
-    upsert("name", "twitter:description", description)
-    if (image) {
-      upsert("property", "og:image", image)
-      upsert("name", "twitter:image", image)
-    }
-    let canonical = document.head.querySelector('link[rel="canonical"]')
-    if (!canonical) {
-      canonical = document.createElement("link")
-      canonical.setAttribute("rel", "canonical")
-      document.head.appendChild(canonical)
-    }
-    canonical.setAttribute("href", url)
-  }, [title, description, path, image])
-  return null
 }

@@ -1,0 +1,12 @@
+# Keep the build context small and keep local secrets and data out of the image.
+node_modules
+.next
+docker-build
+data
+.env*
+*.tsbuildinfo
+npm-*.log
+tests
+Dockerfile
+.dockerignore
+AGENTS.md

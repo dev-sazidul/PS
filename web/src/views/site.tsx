@@ -1,15 +1,15 @@
 "use client"
 
-import { Link, useOutletContext, useParams } from "@/lib/router"
+import { Link } from "@/lib/router"
+import { useNavigation } from "@/lib/navigation"
 import { ArrowUpRight, Check } from "lucide-react"
 import { ContactForm } from "@/components/forms/ContactForm"
 import { DeviceFrame, IndustryCard, ProductMark, ProductRow, ServiceCard } from "@/components/content/Cards"
 import { Breadcrumb, PageHero } from "@/components/layout/PageHero"
-import { Button, ImageReveal, Media, Notice, PageError, PageLoader, Pill, Reveal, SampleBadge, SectionHeading, Seo, Stagger, StaggerItem } from "@/components/ui/primitives"
+import { Button, ImageReveal, Media, Notice, Pill, Reveal, SampleBadge, SectionHeading, Stagger, StaggerItem } from "@/components/ui/primitives"
 import { Icon } from "@/components/ui/Icon"
-import { useQuery } from "@/hooks/useQuery"
 import { copyOf } from "@/services/format"
-import type { HomePayload, Industry, Navigation, Page, Product, Service } from "@/services/types"
+import type { HomePayload, Industry, Product, Service } from "@/services/types"
 import { CareersBanner, Clients, ContactBand, CultureBand, Hero, IndustriesBand, LeadershipBand, LeadershipGrid, NotFoundPage, ProductsBand, ProjectsBand, ResourcesBand, ServicesBand, Stats, Technologies, Testimonials, WordMarquee } from "@/sections/home"
 
 const pad = (index: number) => String(index + 1).padStart(2, "0")
@@ -18,14 +18,9 @@ const pad = (index: number) => String(index + 1).padStart(2, "0")
 /* Home                                                                */
 /* ------------------------------------------------------------------ */
 
-export function HomePage() {
-  const query = useQuery<HomePayload>("/homepage")
-  if (query.loading && !query.data) return <PageLoader />
-  if (!query.data) return <PageError message={query.error} onRetry={query.reload} />
-  const data = query.data
+export function HomePage({ data }: { data: HomePayload }) {
   return (
     <>
-      <Seo title={data.settings.seo.title} description={data.settings.seo.description} path="/" image={data.settings.hero.image_url} />
       <Hero settings={data.settings} />
       <WordMarquee words={data.services.map((item) => item.title)} />
       <Stats settings={data.settings} />
@@ -49,16 +44,12 @@ export function HomePage() {
 /* About                                                               */
 /* ------------------------------------------------------------------ */
 
-export function AboutPage() {
-  const query = useQuery<HomePayload>("/homepage")
-  if (query.loading && !query.data) return <PageLoader />
-  if (!query.data) return <PageError message={query.error} onRetry={query.reload} />
-  const { settings, team } = query.data
+export function AboutPage({ data }: { data: HomePayload }) {
+  const { settings, team } = data
   const portrait = settings.gallery[0]?.url || settings.hero.image_url
   const second = settings.gallery[3]?.url || settings.gallery[1]?.url
   return (
     <>
-      <Seo title={`About ${settings.company_name}`} description={settings.description} path="/about" />
       <PageHero eyebrow="About us" title={settings.tagline} text={settings.description} crumbs={[{ label: "Home", to: "/" }, { label: "About" }]}>
         <Button to="/contact" variant="light" size="lg" arrow>
           Work with us
@@ -141,15 +132,11 @@ export function AboutPage() {
 /* Services                                                            */
 /* ------------------------------------------------------------------ */
 
-export function ServicesPage() {
-  const query = useQuery<Page<Service>>("/services?page_size=100")
-  const nav = useOutletContext<Navigation>()
-  if (query.loading && !query.data) return <PageLoader />
-  if (!query.data) return <PageError message={query.error} onRetry={query.reload} />
-  const [lead, ...rest] = query.data.items
+export function ServicesPage({ services }: { services: Service[] }) {
+  const nav = useNavigation()
+  const [lead, ...rest] = services
   return (
     <>
-      <Seo title="Services" description={copyOf(nav.settings.homepage_copy, "services_text")} path="/services" />
       <PageHero eyebrow="Services" title={copyOf(nav.settings.homepage_copy, "services_title")} text={copyOf(nav.settings.homepage_copy, "services_text")} crumbs={[{ label: "Home", to: "/" }, { label: "Services" }]}>
         <Button to="/contact" variant="light" size="lg" arrow>
           Start a project
@@ -200,17 +187,11 @@ export function ServicesPage() {
   )
 }
 
-export function ServiceDetailPage() {
-  const { slug } = useParams()
-  const query = useQuery<Service>(slug ? `/services/${slug}` : null)
-  const nav = useOutletContext<Navigation>()
-  if (query.loading) return <PageLoader />
-  if (query.notFound || !query.data) return query.notFound ? <NotFoundPage /> : <PageError message={query.error} onRetry={query.reload} />
-  const item = query.data
+export function ServiceDetailPage({ item }: { item: Service }) {
+  const nav = useNavigation()
   const others = nav.services.filter((service) => service.slug !== item.slug).slice(0, 3)
   return (
     <>
-      <Seo title={item.meta_title || item.title} description={item.meta_description || item.summary} path={`/services/${item.slug}`} image={item.image_url} />
       <PageHero eyebrow="Service" title={item.title} text={item.summary} image={item.image_url} crumbs={[{ label: "Home", to: "/" }, { label: "Services", to: "/services" }, { label: item.title }]} meta={item.features.slice(0, 4).map((feature) => <Pill key={feature} light>{feature}</Pill>)}>
         <Button to={`/contact?service=${encodeURIComponent(item.title)}`} variant="light" size="lg" arrow>
           Start a project
@@ -310,18 +291,14 @@ export function ServiceDetailPage() {
 /* Industries                                                          */
 /* ------------------------------------------------------------------ */
 
-export function IndustriesPage() {
-  const query = useQuery<Page<Industry>>("/industries?page_size=100")
-  const nav = useOutletContext<Navigation>()
-  if (query.loading && !query.data) return <PageLoader />
-  if (!query.data) return <PageError message={query.error} onRetry={query.reload} />
+export function IndustriesPage({ industries }: { industries: Industry[] }) {
+  const nav = useNavigation()
   return (
     <>
-      <Seo title="Industries" description={copyOf(nav.settings.homepage_copy, "industries_text")} path="/industries" />
       <PageHero eyebrow="Industries" title={copyOf(nav.settings.homepage_copy, "industries_title")} text={copyOf(nav.settings.homepage_copy, "industries_text")} crumbs={[{ label: "Home", to: "/" }, { label: "Industries" }]} />
       <section className="section-y">
         <Stagger className="container-page grid gap-4 xs:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 md:gap-5" amount={0.05}>
-          {query.data.items.map((item, index) => (
+          {industries.map((item, index) => (
             <StaggerItem key={item.id} className={index % 7 === 0 ? "xs:col-span-2 lg:col-span-2" : ""}>
               <IndustryCard item={item} index={index} className={index % 7 === 0 ? "aspect-[4/3] md:aspect-[16/9] lg:aspect-[3/2]" : "aspect-[3/4]"} />
             </StaggerItem>
@@ -332,17 +309,10 @@ export function IndustriesPage() {
   )
 }
 
-export function IndustryDetailPage() {
-  const { slug } = useParams()
-  const query = useQuery<Industry>(slug ? `/industries/${slug}` : null)
-  const services = useQuery<Page<Service>>("/services?page_size=100")
-  if (query.loading) return <PageLoader />
-  if (query.notFound || !query.data) return query.notFound ? <NotFoundPage /> : <PageError message={query.error} onRetry={query.reload} />
-  const item = query.data
-  const related = services.data?.items.filter((service) => item.related_services.includes(service.slug)) ?? []
+export function IndustryDetailPage({ item, services }: { item: Industry; services: Service[] }) {
+  const related = services.filter((service) => item.related_services.includes(service.slug))
   return (
     <>
-      <Seo title={item.meta_title || item.title} description={item.meta_description || item.summary} path={`/industries/${item.slug}`} image={item.image_url} />
       <PageHero eyebrow="Industry" title={item.title} text={item.summary} image={item.image_url} crumbs={[{ label: "Home", to: "/" }, { label: "Industries", to: "/industries" }, { label: item.title }]}>
         <Button to="/contact" variant="light" size="lg" arrow>
           Discuss a project
@@ -404,20 +374,16 @@ function ListBlock({ index, title, items, tone = "light" }: { index: string; tit
 /* Products                                                            */
 /* ------------------------------------------------------------------ */
 
-export function ProductsPage() {
-  const query = useQuery<Page<Product>>("/products?page_size=100")
-  const nav = useOutletContext<Navigation>()
-  if (query.loading && !query.data) return <PageLoader />
-  if (!query.data) return <PageError message={query.error} onRetry={query.reload} />
+export function ProductsPage({ products }: { products: Product[] }) {
+  const nav = useNavigation()
   return (
     <>
-      <Seo title="Products" description={copyOf(nav.settings.homepage_copy, "products_text")} path="/products" />
-      <PageHero eyebrow="Products" title={copyOf(nav.settings.homepage_copy, "products_title")} text={copyOf(nav.settings.homepage_copy, "products_text")} crumbs={[{ label: "Home", to: "/" }, { label: "Products" }]} meta={query.data.items.map((item) => <span key={item.id} className="flex items-center gap-2 rounded-full border border-white/15 bg-white/5 py-1 pl-1 pr-3 text-xs text-cream/85"><ProductMark name={item.name} color={item.mark_color} size="sm" />{item.name}</span>)} />
+      <PageHero eyebrow="Products" title={copyOf(nav.settings.homepage_copy, "products_title")} text={copyOf(nav.settings.homepage_copy, "products_text")} crumbs={[{ label: "Home", to: "/" }, { label: "Products" }]} meta={products.map((item) => <span key={item.id} className="flex items-center gap-2 rounded-full border border-white/15 bg-white/5 py-1 pl-1 pr-3 text-xs text-cream/85"><ProductMark name={item.name} color={item.mark_color} size="sm" />{item.name}</span>)} />
       <section className="section-y">
         <div className="container-page">
           <Notice>{copyOf(nav.settings.homepage_copy, "products_notice")}</Notice>
           <div className="mt-10 space-y-6 md:space-y-8">
-            {query.data.items.map((item, index) => (
+            {products.map((item, index) => (
               <Reveal key={item.id}>
                 <ProductRow item={item} reverse={index % 2 === 1} tone={index === 0 ? "dark" : "light"} />
               </Reveal>
@@ -429,16 +395,10 @@ export function ProductsPage() {
   )
 }
 
-export function ProductDetailPage() {
-  const { slug } = useParams()
-  const query = useQuery<Product>(slug ? `/products/${slug}` : null)
-  const nav = useOutletContext<Navigation>()
-  if (query.loading) return <PageLoader />
-  if (query.notFound || !query.data) return query.notFound ? <NotFoundPage /> : <PageError message={query.error} onRetry={query.reload} />
-  const item = query.data
+export function ProductDetailPage({ item }: { item: Product }) {
+  const nav = useNavigation()
   return (
     <>
-      <Seo title={item.meta_title || item.name} description={item.meta_description || item.summary} path={`/products/${item.slug}`} image={item.screenshot_url} />
       <PageHero eyebrow={item.category || "Product"} title={item.name} text={item.tagline} crumbs={[{ label: "Home", to: "/" }, { label: "Products", to: "/products" }, { label: item.name }]} meta={<>{item.is_sample ? <SampleBadge light>Sample product</SampleBadge> : null}<ProductMark name={item.name} color={item.mark_color} size="sm" /></>}>
         <Button to="#demo" variant="light" size="lg" arrow>
           Request a demo

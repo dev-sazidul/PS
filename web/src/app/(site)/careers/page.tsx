@@ -1,17 +1,13 @@
 import { CareersPage } from "@/views/library"
-import { makeIndex } from "@/lib/routes"
-import type { Job, Navigation, Page } from "@/services/types"
+import { pageMetadata } from "@/lib/seo"
+import { getNavigation, listPublished } from "@/server/content"
+import type { Job } from "@/services/types"
 
-const route = makeIndex<Page<Job>>({
-  Component: CareersPage,
-  apiPath: "/job-openings?page_size=100",
-  path: "/careers",
-  meta: (_data, nav: Navigation | null) => ({
-    title: "Careers",
-    description: nav?.settings.careers_intro || "",
-    image: nav?.settings.gallery[2]?.url,
-  }),
-})
+export function generateMetadata() {
+  const { settings } = getNavigation()
+  return pageMetadata({ title: "Careers", description: settings.careers_intro || "", path: "/careers", image: settings.gallery[2]?.url })
+}
 
-export const generateMetadata = route.generateMetadata
-export default route.Page
+export default function Page() {
+  return <CareersPage jobs={listPublished<Job>("job-openings")} />
+}

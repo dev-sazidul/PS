@@ -1,5 +1,9 @@
 import type { Metadata } from "next"
 
+export const notFoundMetadata: Metadata = { title: "Not found", robots: { index: false, follow: false } }
+
+export type SlugProps = { params: Promise<{ slug: string }> }
+
 export function siteOrigin() {
   return (process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000").replace(/\/$/, "")
 }

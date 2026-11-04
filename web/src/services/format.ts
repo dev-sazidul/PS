@@ -1,15 +1,6 @@
+/** Uploaded images are served by this app at /uploads, so stored URLs are already usable as-is. */
 export function mediaUrl(url?: string | null) {
-  if (!url) return ""
-  if (/^https?:\/\//.test(url)) return url
-  const api = process.env.NEXT_PUBLIC_API_URL || "/api/v1"
-  if (api.startsWith("http")) return `${api.replace(/\/api\/v1\/?$/, "")}${url}`
-  return url
-}
-
-export function siteUrl(path = "") {
-  const configured = process.env.NEXT_PUBLIC_SITE_URL
-  const origin = (configured || (typeof window !== "undefined" ? window.location.origin : "http://localhost:3000")).replace(/\/$/, "")
-  return `${origin}${path.startsWith("/") ? path : `/${path}`}`
+  return url || ""
 }
 
 export function copyOf(copy: Record<string, string> | undefined, key: string) {

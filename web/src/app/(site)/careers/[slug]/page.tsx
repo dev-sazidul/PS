@@ -1,34 +1,25 @@
+import { notFound } from "next/navigation"
 import { CareersPage } from "@/views/library"
-import { SeedProvider } from "@/lib/seed"
-import { pageMetadata } from "@/lib/seo"
-import { serverGet } from "@/lib/server-api"
+import { notFoundMetadata, pageMetadata, type SlugProps } from "@/lib/seo"
 import { JsonLd, jobLd } from "@/lib/structured"
-import type { Job, Navigation, Page } from "@/services/types"
+import { getPublished, listPublished } from "@/server/content"
+import type { Job } from "@/services/types"
 
-type Props = { params: Promise<{ slug: string }> }
-
-export async function generateMetadata({ params }: Props) {
+export async function generateMetadata({ params }: SlugProps) {
   const { slug } = await params
-  const page = await serverGet<Page<Job>>("/job-openings?page_size=100")
-  const job = page?.items.find((item) => item.slug === slug)
-  return pageMetadata({
-    title: job?.title || "Careers",
-    description: job?.description || page?.items[0]?.description || "",
-    path: `/careers/${slug}`,
-  })
+  const job = getPublished<Job>("job-openings", slug)
+  if (!job) return notFoundMetadata
+  return pageMetadata({ title: job.title, description: job.description, path: `/careers/${slug}` })
 }
 
-export default async function CareerRolePage({ params }: Props) {
+export default async function Page({ params }: SlugProps) {
   const { slug } = await params
-  const [data, nav] = await Promise.all([serverGet<Page<Job>>("/job-openings?page_size=100"), serverGet<Navigation>("/navigation")])
-  const job = data?.items.find((item) => item.slug === slug)
+  const job = getPublished<Job>("job-openings", slug)
+  if (!job) notFound()
   return (
     <>
-      {job ? <JsonLd data={jobLd(job, `/careers/${slug}`)} /> : null}
-      <SeedProvider entries={data ? { "/job-openings?page_size=100": data } : {}} navigation={nav}>
-        <CareersPage />
-      </SeedProvider>
+      <JsonLd data={jobLd(job, `/careers/${slug}`)} />
+      <CareersPage jobs={listPublished<Job>("job-openings")} slug={slug} />
     </>
   )
 }
-

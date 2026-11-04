@@ -1,12 +1,7 @@
 "use client"
 
 import { useEffect, useRef } from "react"
-import { PageError } from "@/components/ui/primitives"
 import { useLocation } from "@/lib/router"
-
-export function ApiUnavailable() {
-  return <PageError message="The API is unavailable." />
-}
 
 export function RouteEffects() {
   const location = useLocation()

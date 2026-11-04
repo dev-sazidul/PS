@@ -1,17 +1,12 @@
 import { AboutPage } from "@/views/site"
-import { makeIndex } from "@/lib/routes"
-import type { HomePayload } from "@/services/types"
+import { pageMetadata } from "@/lib/seo"
+import { getHomepage } from "@/server/content"
 
-const route = makeIndex<HomePayload>({
-  Component: AboutPage,
-  apiPath: "/homepage",
-  path: "/about",
-  meta: (data) => ({
-    title: `About ${data?.settings.company_name || "FutureSolutionAI"}`,
-    description: data?.settings.description || "",
-    image: data?.settings.hero.image_url,
-  }),
-})
+export function generateMetadata() {
+  const { settings } = getHomepage()
+  return pageMetadata({ title: `About ${settings.company_name || "FutureSolutionAI"}`, description: settings.description || "", path: "/about", image: settings.hero.image_url })
+}
 
-export const generateMetadata = route.generateMetadata
-export default route.Page
+export default function Page() {
+  return <AboutPage data={getHomepage()} />
+}

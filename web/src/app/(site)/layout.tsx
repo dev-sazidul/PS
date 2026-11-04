@@ -1,19 +1,19 @@
 import { CursorMascot } from "@/components/cursor/CursorMascot"
 import { Footer } from "@/components/layout/Footer"
 import { Navbar } from "@/components/layout/Navbar"
-import { ApiUnavailable, RouteEffects } from "@/layouts/SiteLayout"
-import { serverGet } from "@/lib/server-api"
+import { RouteEffects } from "@/layouts/SiteLayout"
+import { NavigationProvider } from "@/lib/navigation"
 import { JsonLd, organizationLd } from "@/lib/structured"
-import type { Navigation } from "@/services/types"
+import { getNavigation } from "@/server/content"
 
+// Pages read SQLite on every request, so an admin edit appears on the next page load.
 export const dynamic = "force-dynamic"
 
-export default async function SiteLayout({ children }: { children: React.ReactNode }) {
-  const navigation = await serverGet<Navigation>("/navigation")
-  if (!navigation) return <ApiUnavailable />
+export default function SiteLayout({ children }: { children: React.ReactNode }) {
+  const navigation = getNavigation()
   return (
-    <>
-      {navigation.settings ? <JsonLd data={organizationLd(navigation.settings)} /> : null}
+    <NavigationProvider value={navigation}>
+      <JsonLd data={organizationLd(navigation.settings)} />
       <div className="min-h-screen overflow-x-clip">
         <a href="#main" className="skip">
           Skip to content
@@ -24,6 +24,6 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
         <CursorMascot />
         <RouteEffects />
       </div>
-    </>
+    </NavigationProvider>
   )
 }

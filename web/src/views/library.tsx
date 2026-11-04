@@ -2,17 +2,17 @@
 
 import { useMemo, useState } from "react"
 import type { FormEvent } from "react"
-import { Link, useOutletContext, useParams, useSearchParams } from "@/lib/router"
+import { Link, useSearchParams } from "@/lib/router"
+import { useNavigation } from "@/lib/navigation"
+import { submitApplication } from "@/app/actions/forms"
 import { ArrowUpRight, Briefcase, Clock, Mail, MapPin, Phone, Upload } from "lucide-react"
 import { ContactForm } from "@/components/forms/ContactForm"
 import { PersonCard, ProjectCard, ResourceCard, ResourceFeature } from "@/components/content/Cards"
 import { PageHero } from "@/components/layout/PageHero"
-import { Button, ImageReveal, Media, Notice, PageError, PageLoader, Pill, Reveal, SampleBadge, SectionHeading, Seo, Stagger, StaggerItem } from "@/components/ui/primitives"
-import { useQuery } from "@/hooks/useQuery"
-import { api } from "@/services/api"
+import { Button, ImageReveal, Media, Notice, Pill, Reveal, SampleBadge, SectionHeading, Stagger, StaggerItem } from "@/components/ui/primitives"
 import { categoryLabel, copyOf, renderMarkdown } from "@/services/format"
-import type { Application, CaseStudy, Job, Navigation, Page, Project, Resource, TeamMember } from "@/services/types"
-import { LeadershipGrid, NotFoundPage } from "@/sections/home"
+import type { CaseStudy, Job, Project, Resource, TeamMember } from "@/services/types"
+import { LeadershipGrid } from "@/sections/home"
 
 function FilterBar({ items, value, onChange, label }: { items: { key: string; label: string }[]; value: string; onChange: (key: string) => void; label: string }) {
   return (
@@ -30,18 +30,14 @@ function FilterBar({ items, value, onChange, label }: { items: { key: string; la
 /* Portfolio                                                           */
 /* ------------------------------------------------------------------ */
 
-export function PortfolioPage() {
-  const query = useQuery<Page<Project>>("/projects?page_size=100")
+export function PortfolioPage({ projects }: { projects: Project[] }) {
   const [industry, setIndustry] = useState("All")
-  const nav = useOutletContext<Navigation>()
-  const industries = useMemo(() => ["All", ...new Set(query.data?.items.map((item) => item.industry).filter(Boolean) ?? [])], [query.data])
-  if (query.loading && !query.data) return <PageLoader />
-  if (!query.data) return <PageError message={query.error} onRetry={query.reload} />
-  const items = query.data.items.filter((item) => industry === "All" || item.industry === industry)
+  const nav = useNavigation()
+  const industries = useMemo(() => ["All", ...new Set(projects.map((item) => item.industry).filter(Boolean))], [projects])
+  const items = projects.filter((item) => industry === "All" || item.industry === industry)
   const [first, ...rest] = items
   return (
     <>
-      <Seo title="Portfolio" description={copyOf(nav.settings.homepage_copy, "projects_text")} path="/work" />
       <PageHero eyebrow="Portfolio" title="Selected work" text={copyOf(nav.settings.homepage_copy, "projects_text")} crumbs={[{ label: "Home", to: "/" }, { label: "Portfolio" }]} />
       <section className="section-y">
         <div className="container-page">
@@ -74,30 +70,21 @@ export function PortfolioPage() {
   )
 }
 
-export function ProjectDetailPage() {
-  const { slug } = useParams()
-  const project = useQuery<Project>(slug ? `/projects/${slug}` : null)
-  const study = useQuery<CaseStudy>(slug ? `/case-studies/${slug}` : null, { ignoreNotFound: true })
-  if (project.loading) return <PageLoader />
-  if (project.notFound || !project.data) return project.notFound ? <NotFoundPage /> : <PageError message={project.error} onRetry={project.reload} />
-  return <CaseStudyView project={project.data} study={study.data} />
+export function ProjectDetailPage({ project, study }: { project: Project; study: CaseStudy | null }) {
+  return <CaseStudyView project={project} study={study} />
 }
 
 /* ------------------------------------------------------------------ */
 /* Case studies                                                        */
 /* ------------------------------------------------------------------ */
 
-export function CaseStudiesPage() {
-  const query = useQuery<Page<CaseStudy>>("/case-studies?page_size=100")
-  if (query.loading && !query.data) return <PageLoader />
-  if (!query.data) return <PageError message={query.error} onRetry={query.reload} />
+export function CaseStudiesPage({ studies }: { studies: CaseStudy[] }) {
   return (
     <>
-      <Seo title="Case studies" description="Sample and published case studies from FutureSolutionAI." path="/case-studies" />
       <PageHero eyebrow="Case studies" title="The shape of the work" text="Each study names the constraint, the response, and the result. Sample studies are labeled." crumbs={[{ label: "Home", to: "/" }, { label: "Case studies" }]} />
       <section className="section-y">
         <div className="container-page space-y-6">
-          {query.data.items.map((item, index) => (
+          {studies.map((item, index) => (
             <Reveal key={item.id}>
               <Link to={`/case-studies/${item.slug}`} data-cursor="card" className={`group grid overflow-hidden rounded-xl2 border border-line bg-white lg:grid-cols-12 ${index % 2 === 1 ? "lg:[&>*:first-child]:order-2" : ""}`}>
                 <div className="relative min-h-[220px] overflow-hidden xs:min-h-[240px] lg:col-span-6 lg:min-h-[380px]">
@@ -136,13 +123,8 @@ export function CaseStudiesPage() {
   )
 }
 
-export function CaseStudyDetailPage() {
-  const { slug } = useParams()
-  const study = useQuery<CaseStudy>(slug ? `/case-studies/${slug}` : null)
-  const project = useQuery<Project>(slug ? `/projects/${slug}` : null, { ignoreNotFound: true })
-  if (study.loading) return <PageLoader />
-  if (study.notFound || !study.data) return study.notFound ? <NotFoundPage /> : <PageError message={study.error} onRetry={study.reload} />
-  return <CaseStudyView project={project.data} study={study.data} />
+export function CaseStudyDetailPage({ study, project }: { study: CaseStudy; project: Project | null }) {
+  return <CaseStudyView project={project} study={study} />
 }
 
 const studySections = [
@@ -158,14 +140,12 @@ function CaseStudyView({ project, study }: { project: Project | null; study: Cas
   const summary = study?.summary || project?.summary || ""
   const images = study?.images?.length ? study.images : project?.images || []
   const technologies = study?.technologies?.length ? study.technologies : project?.technologies || []
-  const slug = study?.slug || project?.slug || ""
   const industry = study?.industry || project?.industry || ""
   const client = study?.client_label || project?.client_label || ""
   const year = study?.year || project?.year || ""
   const sample = Boolean(study?.is_sample || project?.is_sample)
   return (
     <>
-      <Seo title={title} description={summary} path={study ? `/case-studies/${slug}` : `/work/${slug}`} image={images[0]} />
       <PageHero
         eyebrow={industry}
         title={title}
@@ -311,18 +291,14 @@ function CaseStudyView({ project, study }: { project: Project | null; study: Cas
 /* Resources                                                           */
 /* ------------------------------------------------------------------ */
 
-export function ResourcesPage() {
+export function ResourcesPage({ resources }: { resources: Resource[] }) {
   const [params, setParams] = useSearchParams()
   const category = params.get("category") || "all"
-  const query = useQuery<Page<Resource>>("/resources?page_size=100")
-  if (query.loading && !query.data) return <PageLoader />
-  if (!query.data) return <PageError message={query.error} onRetry={query.reload} />
-  const categories = ["all", ...new Set(query.data.items.map((item) => item.category))]
-  const items = query.data.items.filter((item) => category === "all" || item.category === category)
+  const categories = ["all", ...new Set(resources.map((item) => item.category))]
+  const items = resources.filter((item) => category === "all" || item.category === category)
   const [featured, ...rest] = items
   return (
     <>
-      <Seo title="Resources" description="Essays, insights, news, whitepapers, and tutorials from FutureSolutionAI." path="/resources" />
       <PageHero eyebrow="Resources" title="Notes from the practice" text="Blog, technology insights, case studies, news, whitepapers, and tutorials." crumbs={[{ label: "Home", to: "/" }, { label: "Resources" }]} />
       <section className="section-y">
         <div className="container-page">
@@ -349,17 +325,11 @@ export function ResourcesPage() {
   )
 }
 
-export function ResourceDetailPage() {
-  const { slug } = useParams()
-  const query = useQuery<Resource>(slug ? `/resources/${slug}` : null)
-  const nav = useOutletContext<Navigation>()
-  if (query.loading) return <PageLoader />
-  if (query.notFound || !query.data) return query.notFound ? <NotFoundPage /> : <PageError message={query.error} onRetry={query.reload} />
-  const item = query.data
+export function ResourceDetailPage({ item }: { item: Resource }) {
+  const nav = useNavigation()
   const related = nav.resources.filter((entry) => entry.slug !== item.slug).slice(0, 3)
   return (
     <>
-      <Seo title={item.meta_title || item.title} description={item.meta_description || item.excerpt} path={`/resources/${item.slug}`} image={item.cover_url} />
       <PageHero
         eyebrow={categoryLabel(item.category)}
         title={item.title}
@@ -413,16 +383,11 @@ export function ResourceDetailPage() {
 /* Leadership                                                          */
 /* ------------------------------------------------------------------ */
 
-export function LeadershipPage() {
-  const query = useQuery<Page<TeamMember>>("/team?page_size=100")
-  const nav = useOutletContext<Navigation>()
-  if (query.loading && !query.data) return <PageLoader />
-  if (!query.data) return <PageError message={query.error} onRetry={query.reload} />
-  const team = query.data.items
+export function LeadershipPage({ team }: { team: TeamMember[] }) {
+  const nav = useNavigation()
   const departments = [...new Set(team.map((person) => person.department).filter(Boolean))]
   return (
     <>
-      <Seo title="Leadership" description={copyOf(nav.settings.homepage_copy, "team_text")} path="/leadership" />
       <PageHero eyebrow="Leadership" title={copyOf(nav.settings.homepage_copy, "team_title")} text={copyOf(nav.settings.homepage_copy, "team_text")} crumbs={[{ label: "Home", to: "/" }, { label: "Leadership" }]} meta={departments.map((department) => <Pill key={department} light>{department}</Pill>)} />
       <section className="dark-band grain section-y text-cream">
         <div className="container-page relative z-[2]">
@@ -460,18 +425,13 @@ export function LeadershipPage() {
 /* Careers                                                             */
 /* ------------------------------------------------------------------ */
 
-export function CareersPage() {
-  const query = useQuery<Page<Job>>("/job-openings?page_size=100")
-  const nav = useOutletContext<Navigation>()
-  const { slug } = useParams()
-  if (query.loading && !query.data) return <PageLoader />
-  if (!query.data) return <PageError message={query.error} onRetry={query.reload} />
-  const selected = query.data.items.find((job) => job.slug === slug) ?? query.data.items[0]
+export function CareersPage({ jobs, slug }: { jobs: Job[]; slug?: string }) {
+  const nav = useNavigation()
+  const selected = jobs.find((job) => job.slug === slug) ?? jobs[0]
   const culture = nav.settings.gallery.slice(0, 3)
   return (
     <>
-      <Seo title="Careers" description={nav.settings.careers_intro} path="/careers" />
-      <PageHero eyebrow="Careers" title={copyOf(nav.settings.homepage_copy, "careers_title")} text={nav.settings.careers_intro} image={nav.settings.gallery[2]?.url} crumbs={[{ label: "Home", to: "/" }, { label: "Careers" }]} meta={<Pill light>{query.data.items.length} open {query.data.items.length === 1 ? "role" : "roles"}</Pill>}>
+      <PageHero eyebrow="Careers" title={copyOf(nav.settings.homepage_copy, "careers_title")} text={nav.settings.careers_intro} image={nav.settings.gallery[2]?.url} crumbs={[{ label: "Home", to: "/" }, { label: "Careers" }]} meta={<Pill light>{jobs.length} open {jobs.length === 1 ? "role" : "roles"}</Pill>}>
         <Button to="#roles" variant="light" size="lg" arrow>
           See open roles
         </Button>
@@ -513,7 +473,7 @@ export function CareersPage() {
           <div className="mt-10 grid gap-8 lg:grid-cols-12 lg:gap-12">
             <div className="lg:col-span-5">
               <div className="space-y-3 lg:sticky lg:top-32">
-                {query.data.items.map((job) => {
+                {jobs.map((job) => {
                   const active = selected?.id === job.id
                   return (
                     <Link key={job.id} to={`/careers/${job.slug}`} data-cursor="card" className={`group block rounded-xl2 border p-5 transition-all duration-300 md:p-6 ${active ? "border-ink bg-white shadow-soft" : "border-line bg-white/60 hover:border-ink/50 hover:bg-white"}`}>
@@ -536,7 +496,7 @@ export function CareersPage() {
                     </Link>
                   )
                 })}
-                {query.data.items.length === 0 ? <p className="text-muted">No open roles are published.</p> : null}
+                {jobs.length === 0 ? <p className="text-muted">No open roles are published.</p> : null}
               </div>
             </div>
             {selected ? (
@@ -577,37 +537,22 @@ function ApplicationForm({ job }: { job: Job }) {
     event.preventDefault()
     const form = event.currentTarget
     const data = new FormData(form)
+    data.set("job_id", job.id)
     setStatus("sending")
     setError("")
     try {
-      let resumeUrl = ""
-      const file = data.get("resume")
-      if (file instanceof File && file.size > 0) {
-        const body = new FormData()
-        body.append("file", file)
-        const uploaded = await api<{ url: string }>("/uploads/public", { method: "POST", body })
-        resumeUrl = uploaded.url
+      const result = await submitApplication(data)
+      if (!result.ok) {
+        setStatus("error")
+        setError(result.error)
+        return
       }
-      await api<Application>("/job-applications", {
-        method: "POST",
-        body: JSON.stringify({
-          job_id: job.id,
-          job_title: job.title,
-          name: String(data.get("name") || ""),
-          email: String(data.get("email") || ""),
-          phone: String(data.get("phone") || ""),
-          portfolio_url: String(data.get("portfolio_url") || ""),
-          cover_letter: String(data.get("cover_letter") || ""),
-          resume_url: resumeUrl,
-          fax_number: String(data.get("fax_number") || ""),
-        }),
-      })
       setStatus("sent")
       setFileName("")
       form.reset()
-    } catch (caught) {
+    } catch {
       setStatus("error")
-      setError(caught instanceof Error ? caught.message : "Application could not be sent.")
+      setError("Application could not be sent. Please try again.")
     }
   }
   if (status === "sent") {
@@ -672,12 +617,11 @@ function ApplicationForm({ job }: { job: Job }) {
 /* ------------------------------------------------------------------ */
 
 export function ContactPage() {
-  const nav = useOutletContext<Navigation>()
+  const nav = useNavigation()
   const [params] = useSearchParams()
   const settings = nav.settings
   return (
     <>
-      <Seo title="Contact" description={copyOf(settings.homepage_copy, "contact_text")} path="/contact" />
       <PageHero eyebrow="Contact" title={copyOf(settings.homepage_copy, "contact_title")} text={copyOf(settings.homepage_copy, "contact_text")} crumbs={[{ label: "Home", to: "/" }, { label: "Contact" }]} compact />
       <section className="section-y bg-paper">
         <div className="container-page grid gap-10 lg:grid-cols-12 lg:gap-14">
@@ -742,12 +686,11 @@ export function ContactPage() {
 /* ------------------------------------------------------------------ */
 
 export function LegalPage({ kind }: { kind: "privacy" | "terms" }) {
-  const nav = useOutletContext<Navigation>()
+  const nav = useNavigation()
   const title = kind === "privacy" ? "Privacy Policy" : "Terms & Conditions"
   const body = kind === "privacy" ? nav.settings.legal.privacy : nav.settings.legal.terms
   return (
     <>
-      <Seo title={title} description={`${title} for ${nav.settings.company_name}.`} path={kind === "privacy" ? "/privacy" : "/terms"} />
       <PageHero eyebrow="Legal" title={title} text="Draft text stored in company settings. Replace it after legal review." crumbs={[{ label: "Home", to: "/" }, { label: title }]} compact />
       <section className="section-y">
         <div className="container-page grid gap-10 lg:grid-cols-12">

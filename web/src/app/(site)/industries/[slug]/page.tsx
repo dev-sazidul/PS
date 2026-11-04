@@ -1,34 +1,41 @@
+import { notFound } from "next/navigation"
 import { IndustryDetailPage } from "@/views/site"
-import { makeDetail } from "@/lib/routes"
-import { breadcrumbLd } from "@/lib/structured"
-import { absoluteUrl } from "@/lib/seo"
-import type { Industry } from "@/services/types"
+import { absoluteUrl, notFoundMetadata, pageMetadata, type SlugProps } from "@/lib/seo"
+import { breadcrumbLd, JsonLd } from "@/lib/structured"
+import { getPublished, listPublished } from "@/server/content"
+import type { Industry, Service } from "@/services/types"
 
-const route = makeDetail<Industry>({
-  Component: IndustryDetailPage,
-  base: "/industries",
-  api: (slug) => `/industries/${slug}`,
-  extras: () => ["/services?page_size=100"],
-  meta: (item) => ({
-    title: item.meta_title || item.title,
-    description: item.meta_description || item.summary,
-    image: item.image_url,
-  }),
-  jsonLd: (item, path) => [
-    breadcrumbLd([
-      { name: "Home", path: "/" },
-      { name: "Industries", path: "/industries" },
-      { name: item.title, path },
-    ]),
-    {
-      "@context": "https://schema.org",
-      "@type": "WebPage",
-      name: item.meta_title || item.title,
-      description: item.meta_description || item.summary,
-      url: absoluteUrl(path),
-    },
-  ],
-})
+export async function generateMetadata({ params }: SlugProps) {
+  const { slug } = await params
+  const item = getPublished<Industry>("industries", slug)
+  if (!item) return notFoundMetadata
+  return pageMetadata({ title: item.meta_title || item.title, description: item.meta_description || item.summary, path: `/industries/${slug}`, image: item.image_url })
+}
 
-export const generateMetadata = route.generateMetadata
-export default route.Page
+export default async function Page({ params }: SlugProps) {
+  const { slug } = await params
+  const item = getPublished<Industry>("industries", slug)
+  if (!item) notFound()
+  const path = `/industries/${slug}`
+  return (
+    <>
+      <JsonLd
+        data={[
+          breadcrumbLd([
+            { name: "Home", path: "/" },
+            { name: "Industries", path: "/industries" },
+            { name: item.title, path },
+          ]),
+          {
+            "@context": "https://schema.org",
+            "@type": "WebPage",
+            name: item.meta_title || item.title,
+            description: item.meta_description || item.summary,
+            url: absoluteUrl(path),
+          },
+        ]}
+      />
+      <IndustryDetailPage item={item} services={listPublished<Service>("services")} />
+    </>
+  )
+}

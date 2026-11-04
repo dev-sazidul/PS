@@ -1,17 +1,13 @@
 import { IndustriesPage } from "@/views/site"
-import { makeIndex } from "@/lib/routes"
+import { pageMetadata } from "@/lib/seo"
 import { copyOf } from "@/services/format"
-import type { Industry, Navigation, Page } from "@/services/types"
+import { getNavigation, listPublished } from "@/server/content"
+import type { Industry } from "@/services/types"
 
-const route = makeIndex<Page<Industry>>({
-  Component: IndustriesPage,
-  apiPath: "/industries?page_size=100",
-  path: "/industries",
-  meta: (_data, nav: Navigation | null) => ({
-    title: "Industries",
-    description: copyOf(nav?.settings.homepage_copy, "industries_text"),
-  }),
-})
+export function generateMetadata() {
+  return pageMetadata({ title: "Industries", description: copyOf(getNavigation().settings.homepage_copy, "industries_text"), path: "/industries" })
+}
 
-export const generateMetadata = route.generateMetadata
-export default route.Page
+export default function Page() {
+  return <IndustriesPage industries={listPublished<Industry>("industries")} />
+}

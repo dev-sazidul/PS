@@ -1,7 +1,9 @@
+"use client"
+
 import { useState } from "react"
 import type { FormEvent } from "react"
 import { Check } from "lucide-react"
-import { api } from "@/services/api"
+import { submitInquiry } from "@/app/actions/forms"
 import { Button } from "@/components/ui/primitives"
 
 const BUDGETS = ["Not sure yet", "Under $25,000", "$25,000–$50,000", "$50,000–$100,000", "$100,000–$250,000", "$250,000+"]
@@ -26,24 +28,17 @@ export function ContactForm({ services, defaultService = "", heading, text, tone
     setStatus("sending")
     setError("")
     try {
-      await api("/inquiries", {
-        method: "POST",
-        body: JSON.stringify({
-          name: String(data.get("name") || ""),
-          email: String(data.get("email") || ""),
-          company: String(data.get("company") || ""),
-          phone: String(data.get("phone") || ""),
-          service: String(data.get("service") || ""),
-          budget: String(data.get("budget") || ""),
-          message: String(data.get("message") || ""),
-          fax_number: String(data.get("fax_number") || ""),
-        }),
-      })
+      const result = await submitInquiry(data)
+      if (!result.ok) {
+        setStatus("error")
+        setError(result.error)
+        return
+      }
       setStatus("sent")
       form.reset()
-    } catch (caught) {
+    } catch {
       setStatus("error")
-      setError(caught instanceof Error ? caught.message : "The form could not be sent.")
+      setError("The form could not be sent. Please try again.")
     }
   }
 

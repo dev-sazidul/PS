@@ -1,26 +1,35 @@
+import { notFound } from "next/navigation"
 import { ResourceDetailPage } from "@/views/library"
-import { makeDetail } from "@/lib/routes"
-import { articleLd, breadcrumbLd } from "@/lib/structured"
+import { notFoundMetadata, pageMetadata, type SlugProps } from "@/lib/seo"
+import { articleLd, breadcrumbLd, JsonLd } from "@/lib/structured"
+import { getPublished } from "@/server/content"
 import type { Resource } from "@/services/types"
 
-const route = makeDetail<Resource>({
-  Component: ResourceDetailPage,
-  base: "/resources",
-  api: (slug) => `/resources/${slug}`,
-  meta: (item) => ({
-    title: item.meta_title || item.title,
-    description: item.meta_description || item.excerpt,
-    image: item.cover_url,
-  }),
-  jsonLd: (item, path) => [
-    breadcrumbLd([
-      { name: "Home", path: "/" },
-      { name: "Resources", path: "/resources" },
-      { name: item.title, path },
-    ]),
-    articleLd(item, path),
-  ],
-})
+export async function generateMetadata({ params }: SlugProps) {
+  const { slug } = await params
+  const item = getPublished<Resource>("resources", slug)
+  if (!item) return notFoundMetadata
+  return pageMetadata({ title: item.meta_title || item.title, description: item.meta_description || item.excerpt, path: `/resources/${slug}`, image: item.cover_url })
+}
 
-export const generateMetadata = route.generateMetadata
-export default route.Page
+export default async function Page({ params }: SlugProps) {
+  const { slug } = await params
+  const item = getPublished<Resource>("resources", slug)
+  if (!item) notFound()
+  const path = `/resources/${slug}`
+  return (
+    <>
+      <JsonLd
+        data={[
+          breadcrumbLd([
+            { name: "Home", path: "/" },
+            { name: "Resources", path: "/resources" },
+            { name: item.title, path },
+          ]),
+          articleLd(item, path),
+        ]}
+      />
+      <ResourceDetailPage item={item} />
+    </>
+  )
+}
