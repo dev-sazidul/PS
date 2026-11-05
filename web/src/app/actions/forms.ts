@@ -1,6 +1,7 @@
 "use server"
 
 import { publicMessage, ServiceError, validationMessage } from "@/server/errors"
+import { deliverInquiry } from "@/server/mail"
 import { createDocument, getDocument } from "@/server/repository"
 import { enforceRateLimit } from "@/server/request"
 import { applicationSchema } from "@/server/schemas"
@@ -30,7 +31,7 @@ export async function submitInquiry(data: FormData): Promise<FormResult> {
     assertForm(data)
     if (isBot(data)) return { ok: true }
     await enforceRateLimit("inquiry", 5, 10, TOO_MANY)
-    createDocument(spec("inquiries"), {
+    const saved = createDocument(spec("inquiries"), {
       name: text(data, "name"),
       email: text(data, "email"),
       company: text(data, "company"),
@@ -40,6 +41,15 @@ export async function submitInquiry(data: FormData): Promise<FormResult> {
       message: text(data, "message"),
       status: "new",
       is_sample: false,
+    })
+    await deliverInquiry({
+      name: String(saved.name || ""),
+      email: String(saved.email || ""),
+      company: String(saved.company || ""),
+      phone: String(saved.phone || ""),
+      service: String(saved.service || ""),
+      budget: String(saved.budget || ""),
+      message: String(saved.message || ""),
     })
     return { ok: true }
   } catch (error) {
