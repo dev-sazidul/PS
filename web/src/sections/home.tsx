@@ -6,6 +6,7 @@ import { Link } from "@/lib/router"
 import { motion, useScroll, useTransform } from "framer-motion"
 import { ArrowDownRight, ArrowLeft, ArrowRight, ArrowUpRight, Quote } from "lucide-react"
 import type { HomePayload } from "@/services/types"
+import { whatsappUrl } from "@/lib/phone"
 import { copyOf } from "@/services/format"
 import { ContactForm } from "@/components/forms/ContactForm"
 import { IndustryCard, PersonCard, ProductRow, ProjectCard, ResourceFeature, ResourceRow, ServiceRow } from "@/components/content/Cards"
@@ -634,7 +635,9 @@ export function ContactBand({ data }: { data: HomePayload }) {
                 {settings.email}
               </a>
               <span className="px-2">·</span>
-              {settings.phone}
+              <a href={whatsappUrl(settings.phone)} className="link-ul text-ink" target="_blank" rel="noopener noreferrer">
+                Phone/WhatsApp {settings.phone}
+              </a>
             </p>
             {settings.contact_is_placeholder ? <p className="mono-label mt-3 text-gold">Contact details are placeholders</p> : null}
           </div>

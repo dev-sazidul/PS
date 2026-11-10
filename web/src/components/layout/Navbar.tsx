@@ -4,6 +4,7 @@ import { useEffect, useState } from "react"
 import { Link, NavLink, useLocation } from "@/lib/router"
 import { AnimatePresence, motion, useScroll, useSpring } from "framer-motion"
 import { ArrowUpRight, ChevronDown, Menu, X } from "lucide-react"
+import { whatsappUrl } from "@/lib/phone"
 import type { Navigation } from "@/services/types"
 import { categoryLabel } from "@/services/format"
 import { Icon } from "@/components/ui/Icon"
@@ -163,7 +164,9 @@ export function Navbar({ navigation }: { navigation: Navigation }) {
                     {navigation.settings.email}
                   </a>
                   <span className="px-2">·</span>
-                  {navigation.settings.phone}
+                  <a href={whatsappUrl(navigation.settings.phone)} className="link-ul text-ink" target="_blank" rel="noopener noreferrer">
+                    {navigation.settings.phone}
+                  </a>
                 </p>
               </div>
             </div>

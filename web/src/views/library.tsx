@@ -6,6 +6,7 @@ import { Link, useSearchParams } from "@/lib/router"
 import { useNavigation } from "@/lib/navigation"
 import { submitApplication } from "@/app/actions/forms"
 import { ArrowUpRight, Briefcase, Clock, Mail, MapPin, Phone, Upload } from "lucide-react"
+import { whatsappUrl } from "@/lib/phone"
 import { ContactForm } from "@/components/forms/ContactForm"
 import { PersonCard, ProjectCard, ResourceCard, ResourceFeature } from "@/components/content/Cards"
 import { PageHero } from "@/components/layout/PageHero"
@@ -652,8 +653,10 @@ export function ContactPage() {
                   <Phone size={18} />
                 </span>
                 <div>
-                  <p className="mono-label text-muted">Phone</p>
-                  <p className="mt-1 text-[15px]">{settings.phone}</p>
+                  <p className="mono-label text-muted">Phone/WhatsApp</p>
+                  <a href={whatsappUrl(settings.phone)} className="link-ul mt-1 inline-block text-[15px]" target="_blank" rel="noopener noreferrer">
+                    {settings.phone}
+                  </a>
                 </div>
               </li>
               <li className="flex gap-4">

@@ -2,6 +2,7 @@
 
 import { Link } from "@/lib/router"
 import { ArrowUpRight, Facebook, Github, Instagram, Linkedin, Mail, MapPin, Phone, Youtube } from "lucide-react"
+import { whatsappUrl } from "@/lib/phone"
 import type { Navigation } from "@/services/types"
 import { Button, Logo } from "@/components/ui/primitives"
 
@@ -53,7 +54,9 @@ export function Footer({ navigation }: { navigation: Navigation }) {
               </li>
               <li className="flex items-center gap-3">
                 <Phone size={16} className="shrink-0 text-gold-2" />
-                {settings.phone}
+                <a href={whatsappUrl(settings.phone)} className="link-ul" target="_blank" rel="noopener noreferrer">
+                  {settings.phone}
+                </a>
               </li>
             </ul>
           </div>
