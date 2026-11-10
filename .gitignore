@@ -1,5 +1,4 @@
 .DS_Store
-.env
 .venv
 venv
 __pycache__/
@@ -9,7 +8,6 @@ __pycache__/
 node_modules/
 dist/
 .next/
-.env.local
 # SQLite database and uploaded files
 web/data/
 *.db
@@ -20,4 +18,4 @@ npm-install.log
 npm-trace.log
 npm-view.log
 .idea/
-.vscode/
+config.bat
