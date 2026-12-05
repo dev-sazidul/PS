@@ -7,10 +7,12 @@ export function AdminShell({ email, children }: { email: string; children: React
   return (
     <div className="min-h-screen bg-paper md:grid md:grid-cols-[250px_1fr]">
       <aside className="bg-ink text-cream md:min-h-screen">
-        <div className="flex items-center gap-3 px-5 py-6">
-          <img src="/brand/logo.jpg" alt="" width={36} height={36} className="h-9 w-9 rounded-full object-cover" />
-          <p className="text-sm font-semibold">FutureSolutionAI CMS</p>
-          <p className="mt-1 text-xs text-cream/60">{email}</p>
+        <div className="px-5 py-6">
+          <div className="flex items-center gap-3">
+            <img src="/brand/logo.jpg" alt="" width={36} height={36} className="h-9 w-9 shrink-0 rounded-full object-cover" />
+            <p className="text-sm font-semibold">FutureSolutionAI CMS</p>
+          </div>
+          <p className="mt-2 truncate text-xs text-cream/60" title={email}>{email}</p>
         </div>
         <nav className="flex gap-1 overflow-x-auto px-3 pb-4 md:block md:space-y-1">
           <SideLink to="/admin">Overview</SideLink>
